@@ -1,0 +1,4 @@
+﻿using System;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+namespace SmartLibrary.Models { public class LibraryMembership { [Key] public int MembershipId { get; set; } [Required] public int LibraryUserId { get; set; } [ForeignKey(nameof(LibraryUserId))] public LibraryUser? LibraryUser { get; set; } [Required] public decimal Amount { get; set; } = 100; [Required][StringLength(20)] public string PaymentStatus { get; set; } = "Pending"; [StringLength(100)] public string? PaymentReference { get; set; } public DateTime? StartDate { get; set; } public DateTime? ExpiryDate { get; set; } [Required][StringLength(20)] public string MembershipStatus { get; set; } = "Pending"; public DateTime CreatedAt { get; set; } = DateTime.Now; } }

@@ -1,0 +1,308 @@
+﻿@model IEnumerable<SmartLibrary.Models.Issue>
+
+@{
+    ViewData["Title"] = "Due Books";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-calendar-check me-2"></i>
+                Due Books
+            </h2>
+
+            <p class="text-muted mb-0">
+                Books that have passed their due date and need to be returned.
+            </p>
+        </div>
+
+        <a asp-controller="Book" asp-action="Index"
+           class="btn btn-primary">
+            <i class="bi bi-book me-2"></i>
+            Browse Book
+        </a>
+    </div>
+
+
+    @if (Model != null && Model.Any())
+    {
+        <!-- Warning -->
+        <div class="alert alert-warning border-0 shadow-sm mb-4">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-3"></i>
+
+                <div>
+                    <strong>Return your books</strong>
+                    <br />
+                    <small>
+                        The books listed below are overdue. Please return them as soon as possible.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Due Books Cards -->
+        <div class="row g-4">
+
+            @foreach (var issue in Model)
+            {
+                var overdueDays = Math.Max(0, (DateTime.Today - issue.DueDate.Date).Days); var currentFine = overdueDays * 10m;
+
+                <div class="col-lg-6">
+
+                    <div class="card border-0 shadow-sm h-100">
+
+                        <div class="card-body p-4">
+
+                            <div class="d-flex">
+
+                                <!-- Book Cover -->
+                                <div class="me-4">
+
+                                    @if (!string.IsNullOrWhiteSpace(issue.Book?.CoverImage))
+                                    {
+                                        <img src="@issue.Book.CoverImage"
+                                             alt="@issue.Book?.Title"
+                                             class="book-cover rounded" />
+                                    }
+                                    else
+                                    {
+                                        <div class="book-cover-placeholder rounded">
+                                            <i class="bi bi-book"></i>
+                                        </div>
+                                    }
+
+                                </div>
+
+
+                                <!-- Book Information -->
+                                <div class="flex-grow-1">
+
+                                    <div class="d-flex justify-content-between align-items-start">
+
+                                        <div>
+                                            <h5 class="fw-bold mb-1">
+                                                @issue.Book?.Title
+                                            </h5>
+
+                                            @if (issue.Book?.Author != null)
+                                            {
+                                                <p class="text-muted mb-2">
+                                                    By @issue.Book.Author.Name
+                                                </p>
+                                            }
+                                        </div>
+
+                                        <span class="badge bg-danger">
+                                            Overdue
+                                        </span>
+
+                                    </div>
+
+
+                                    @if (issue.Book?.Category != null)
+                                    {
+                                        <span class="badge bg-light text-dark mb-3">
+                                            <i class="bi bi-tag me-1"></i>
+                                            @issue.Book.Category.CategoryName
+                                        </span>
+                                    }
+
+
+                                    <!-- Dates -->
+                                    <div class="row mt-2">
+
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                Issue Date
+                                            </small>
+
+                                            <strong>
+                                                @issue.IssueDate.ToString("dd MMM yyyy")
+                                            </strong>
+                                        </div>
+
+                                        <div class="col-6">
+                                            <small class="text-muted d-block">
+                                                Due Date
+                                            </small>
+
+                                            <strong class="text-danger">
+                                                @issue.DueDate.ToString("dd MMM yyyy")
+                                            </strong>
+                                        </div>
+
+                                    </div>
+
+
+                                    <!-- Overdue Days -->
+                                    <div class="mt-3">
+
+                                        @if (overdueDays == 1)
+                                        {
+                                            <span class="text-danger fw-semibold">
+                                                <i class="bi bi-clock me-1"></i>
+                                                1 day overdue
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger fw-semibold">
+                                                <i class="bi bi-clock me-1"></i>
+                                                @overdueDays days overdue
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                           
+                            <!-- Overdue Fine -->
+                            <div class="fine-box mt-3 p-3 rounded">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold">
+                                        <i class="bi bi-currency-rupee me-1"></i>
+                                        Current Fine
+                                    </span>
+
+                                    <span class="badge bg-danger fs-6">
+                                        ₹@currentFine.ToString("0.00")
+                                    </span>
+                                </div>
+
+                                <small class="text-muted d-block mt-2">
+                                    ₹10 per overdue day
+                                </small>
+                            </div>
+                            
+
+                            <!-- Actions -->
+                            <div class="border-top mt-4 pt-3">
+
+                                <div class="d-flex justify-content-between align-items-center">
+
+                                    <a asp-controller="Library"
+                                       asp-action="Details"
+                                       asp-route-issueId="@issue.IssueId"
+                                       class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-eye me-1"></i>
+                                        View Details
+                                    </a>
+
+
+                                    <form asp-controller="Library"
+                                          asp-action="Return"
+                                          asp-route-issueId="@issue.IssueId"
+                                          method="post"
+                                          class="d-inline"
+                                          onsubmit="return confirm('Are you sure you want to return this book?');">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <button type="submit"
+                                                class="btn btn-success btn-sm">
+                                            <i class="bi bi-arrow-return-left me-1"></i>
+                                            Return Book
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <!-- No Due Books -->
+        <div class="card border-0 shadow-sm">
+
+            <div class="card-body text-center py-5">
+
+                <div class="mb-3">
+                    <i class="bi bi-check-circle-fill text-success"
+                       style="font-size:65px;"></i>
+                </div>
+
+                <h4 class="fw-bold">
+                    No Due Books
+                </h4>
+
+                <p class="text-muted mb-4">
+                    Great! You don't have any overdue books.
+                </p>
+
+                <a asp-controller="Book"
+                   asp-action="Index"   
+                   class="btn btn-primary">
+                    <i class="bi bi-book me-2"></i>
+                    Browse Book
+                </a>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+
+<style>
+
+    .book-cover {
+        width: 100px;
+        height: 135px;
+        object-fit: cover;
+        box-shadow: 0 4px 12px rgba(0,0,0,.10);
+    }
+
+    .book-cover-placeholder {
+        width: 100px;
+        height: 135px;
+        background: #f1f3f5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #adb5bd;
+        font-size: 40px;
+    }
+
+    .card {
+        border-radius: 14px;
+    }
+
+        .card:hover {
+            transform: translateY(-2px);
+            transition: .2s ease;
+        }
+
+    .badge {
+        padding: 7px 10px;
+        font-weight: 500;
+    }
+
+    .btn {
+        border-radius: 8px;
+    }
+
+    .alert {
+        border-radius: 12px;
+    }
+
+</style>

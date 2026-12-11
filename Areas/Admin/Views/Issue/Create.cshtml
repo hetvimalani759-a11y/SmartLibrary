@@ -1,0 +1,365 @@
+@model SmartLibrary.Models.Issue
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Issue Book";
+
+    var today = DateTime.Now.Date.ToString("yyyy-MM-dd");
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">Issue Book</h2>
+
+            <p class="text-muted mb-0">
+                Issue a book to a library member
+            </p>
+        </div>
+
+        <a href="/Admin/Issue/Index"
+           class="btn btn-outline-secondary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Issued Books
+
+        </a>
+
+    </div>
+
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <form action="/Admin/Issue/Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- VALIDATION SUMMARY -->
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger">
+                </div>
+
+
+                <div class="row g-3">
+
+
+                    <!-- MEMBER -->
+                    <div class="col-md-6">
+
+                        <label asp-for="LibraryUserId"
+                               class="form-label">
+                            Member
+                        </label>
+
+                        <select asp-for="LibraryUserId"
+                                asp-items="ViewBag.Members"
+                                class="form-select">
+
+                            <option value="">
+                                Select Member
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="LibraryUserId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- BOOK -->
+                    <div class="col-md-6">
+
+                        <label asp-for="BookId"
+                               class="form-label">
+                            Book
+                        </label>
+
+                        <select asp-for="BookId"
+                                asp-items="ViewBag.Books"
+                                class="form-select"
+                                id="bookSelect">
+
+                            <option value="">
+                                Select Book
+                            </option>
+
+                        </select>
+
+                        <small class="text-muted d-block mt-2">
+                            Available copies:
+                            <strong id="availableCopiesLabel">-</strong>
+                        </small>
+
+                        <small class="text-muted">
+                            Only available books are listed.
+                        </small>
+
+                        <span asp-validation-for="BookId"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- ISSUE DATE -->
+                    <div class="col-md-6">
+
+                        <label asp-for="IssueDate"
+                               class="form-label">
+                            Issue Date
+                        </label>
+
+                        <input asp-for="IssueDate"
+                               type="date"
+                               class="form-control"
+                               id="issueDate"
+                               min="@today"
+                               value="@today" />
+
+                        <small class="text-muted">
+                            Issue date cannot be before today.
+                        </small>
+
+                        <span asp-validation-for="IssueDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+
+                    <!-- DUE DATE -->
+                    <div class="col-md-6">
+
+                        <label asp-for="DueDate"
+                               class="form-label">
+                            Due Date
+                        </label>
+
+                        <input asp-for="DueDate"
+                               type="date"
+                               class="form-control"
+                               id="dueDate"
+                               min="@today" />
+
+                        <small class="text-muted">
+                            Due date must be on or after the issue date.
+                        </small>
+
+                        <span asp-validation-for="DueDate"
+                              class="text-danger">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="mt-4 d-flex justify-content-end gap-2">
+
+                    <a href="/Admin/Issue/Index"
+                       class="btn btn-outline-secondary"
+                       style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-primary"
+                            style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Issue Book
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        (function() {
+
+            const bookMap =
+                        @Html.Raw(ViewBag.BookMap ?? "{}");
+
+            const bookSelect =
+                document.getElementById("bookSelect");
+
+            const availLabel =
+                document.getElementById("availableCopiesLabel");
+
+            const issueDate =
+                document.getElementById("issueDate");
+
+            const dueDate =
+                document.getElementById("dueDate");
+
+
+            // ==========================================
+            // AVAILABLE COPIES
+            // ==========================================
+
+            function updateAvailable() {
+
+                if (!bookSelect || !availLabel) {
+                    return;
+                }
+
+                const id =
+                    parseInt(bookSelect.value || "0");
+
+                if (id && bookMap[id] !== undefined) {
+
+                    availLabel.textContent =
+                        bookMap[id];
+
+                }
+                else {
+
+                    availLabel.textContent = "-";
+
+                }
+            }
+
+
+            if (bookSelect) {
+
+                bookSelect.addEventListener(
+                    "change",
+                    updateAvailable
+                );
+
+            }
+
+            updateAvailable();
+
+
+            // ==========================================
+            // DUE DATE BASED ON ISSUE DATE
+            // ==========================================
+
+            function updateDueDate() {
+
+                if (!issueDate || !dueDate) {
+                    return;
+                }
+
+                const selectedIssueDate =
+                    issueDate.value;
+
+                if (!selectedIssueDate) {
+                    return;
+                }
+
+                // Due date cannot be before issue date
+                dueDate.min = selectedIssueDate;
+
+                // If current due date is before issue date,
+                // automatically change it to issue date
+                if (
+                    dueDate.value &&
+                    dueDate.value < selectedIssueDate
+                ) {
+                    dueDate.value =
+                        selectedIssueDate;
+                }
+            }
+
+
+            if (issueDate) {
+
+                issueDate.addEventListener(
+                    "change",
+                    updateDueDate
+                );
+
+            }
+
+            updateDueDate();
+
+
+            // ==========================================
+            // FORM VALIDATION
+            // ==========================================
+
+            const form =
+                document.querySelector("form");
+
+            if (form) {
+
+                form.addEventListener(
+                    "submit",
+                    function(event) {
+
+                        const today =
+                            new Date()
+                                .toISOString()
+                                .split("T")[0];
+
+                        const issue =
+                            issueDate.value;
+
+                        const due =
+                            dueDate.value;
+
+
+                        // Issue date before today
+                        if (issue < today) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "Issue Date cannot be before today."
+                            );
+
+                            issueDate.focus();
+
+                            return;
+                        }
+
+
+                        // Due date before issue date
+                        if (due < issue) {
+
+                            event.preventDefault();
+
+                            alert(
+                                "Due Date cannot be before Issue Date."
+                            );
+
+                            dueDate.focus();
+
+                            return;
+                        }
+
+                    }
+                );
+
+            }
+
+        })();
+
+    </script>
+}
+

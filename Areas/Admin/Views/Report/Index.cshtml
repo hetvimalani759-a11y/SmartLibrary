@@ -1,0 +1,1672 @@
+@using SmartLibrary.Models
+@using System.Text.Json
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Reports & Analytics";
+
+    var reportTypes = ViewBag.ReportTypes as List<string>
+        ?? new List<string>
+        {
+            "All",
+            "Issued Books",
+            "Returned Books",
+            "Overdue Books",
+            "Book-wise Borrowing",
+            "Member-wise Borrowing",
+            "Category-wise Borrowing",
+            "Authors",
+            "Books",
+            "Members"
+        };
+
+    var currentReportType = ViewBag.ReportType as string ?? "All";
+
+    var fromValue = ViewBag.From as string;
+    if (string.IsNullOrEmpty(fromValue))
+        fromValue = DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd");
+
+    var toValue = ViewBag.To as string;
+    if (string.IsNullOrEmpty(toValue))
+        toValue = DateTime.Now.ToString("yyyy-MM-dd");
+
+    var totalIssued = ViewBag.TotalIssued ?? 0;
+    var totalReturned = ViewBag.TotalReturned ?? 0;
+    var activeIssued = ViewBag.ActiveIssued ?? 0;
+}
+
+<style>
+    :root {
+        --sl-primary: #1769ff;
+        --sl-primary-dark: #07377b;
+        --sl-navy: #092957;
+        --sl-text: #18365f;
+        --sl-muted: #7385a3;
+        --sl-border: #e2eaf5;
+        --sl-bg: #f4f8fe;
+        --sl-green: #10a982;
+        --sl-purple: #7758f5;
+        --sl-red: #f04465;
+    }
+
+    .sl-reports {
+        color: var(--sl-text);
+        font-family: Inter, "Segoe UI", sans-serif;
+        padding-bottom: 30px;
+    }
+
+    .sl-reports * {
+        box-sizing: border-box;
+    }
+
+    .sl-page-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin-bottom: 25px;
+    }
+
+    .sl-heading-left {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .sl-heading-icon {
+        width: 54px;
+        height: 54px;
+        display: grid;
+        place-items: center;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #1769ff, #6554f4);
+        color: white;
+        font-size: 25px;
+        box-shadow: 0 8px 22px #1769ff30;
+    }
+
+    .sl-page-heading h2 {
+        font-size: 27px;
+        font-weight: 800;
+        color: #102f60;
+        margin: 0 0 5px;
+        letter-spacing: -.6px;
+    }
+
+    .sl-page-heading p {
+        margin: 0;
+        color: var(--sl-muted);
+        font-size: 13px;
+    }
+
+    .sl-btn {
+        border-radius: 10px;
+        padding: 11px 17px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s ease;
+    }
+
+    .sl-btn-primary {
+        background: linear-gradient(135deg, #1769ff, #0754d9);
+        border: 1px solid #1769ff;
+        color: white;
+        box-shadow: 0 5px 14px #1769ff25;
+    }
+
+    .sl-btn-primary:hover {
+        color: white;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px #1769ff35;
+    }
+
+    .sl-btn-light {
+        background: white;
+        border: 1px solid #d7e3f5;
+        color: #31517d;
+    }
+
+    .sl-btn-light:hover {
+        background: #f1f6ff;
+        color: #1769ff;
+    }
+
+    .sl-panel {
+        background: white;
+        border: 1px solid var(--sl-border);
+        border-radius: 16px;
+        box-shadow: 0 4px 18px rgba(30, 70, 130, .035);
+    }
+
+    /* FILTER PANEL */
+
+    .sl-filter {
+        padding: 22px;
+        margin-bottom: 22px;
+        background:
+            radial-gradient(circle at top right, #edf4ff 0, transparent 38%),
+            #fff;
+    }
+
+    .sl-section-title {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 15px;
+        font-weight: 800;
+        color: #153866;
+        margin-bottom: 18px;
+    }
+
+    .sl-section-title i {
+        color: var(--sl-primary);
+        font-size: 18px;
+    }
+
+    .sl-label {
+        display: block;
+        margin-bottom: 8px;
+        color: #506789;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .sl-control {
+        min-height: 45px;
+        width: 100%;
+        border: 1px solid #dce6f4;
+        background: white;
+        border-radius: 10px;
+        padding: 10px 13px;
+        color: #23436f;
+        font-size: 13px;
+        outline: none;
+        transition: .2s;
+    }
+
+    .sl-control:focus {
+        border-color: #4d8cff;
+        box-shadow: 0 0 0 3px #1769ff15;
+    }
+
+    .sl-period-switch {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .sl-period-btn {
+        border: 1px solid #dce6f4;
+        border-radius: 9px;
+        background: #fff;
+        color: #506789;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 12px 15px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .sl-period-btn.active,
+    .sl-period-btn:hover {
+        color: #fff;
+        background: var(--sl-primary);
+        border-color: var(--sl-primary);
+    }
+
+    /* KPI CARDS */
+
+    .sl-kpi {
+        height: 100%;
+        padding: 20px;
+        border-radius: 16px;
+        background: white;
+        border: 1px solid var(--sl-border);
+        position: relative;
+        overflow: hidden;
+        transition: .25s ease;
+    }
+
+    .sl-kpi:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 25px #163e7310;
+    }
+
+    .sl-kpi::after {
+        content: "";
+        position: absolute;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        right: -32px;
+        top: -35px;
+        background: var(--kpi-soft);
+    }
+
+    .sl-kpi-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .sl-kpi-icon {
+        width: 47px;
+        height: 47px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        color: white;
+        font-size: 22px;
+        background: var(--kpi-color);
+        box-shadow: 0 6px 14px var(--kpi-shadow);
+    }
+
+    .sl-kpi-tag {
+        border-radius: 20px;
+        background: var(--kpi-soft);
+        color: var(--kpi-color);
+        font-size: 10px;
+        font-weight: 800;
+        padding: 6px 9px;
+    }
+
+    .sl-kpi-label {
+        color: #71829c;
+        font-size: 12px;
+        font-weight: 700;
+        margin-top: 18px;
+    }
+
+    .sl-kpi-value {
+        color: #12386d;
+        font-size: 30px;
+        line-height: 1.25;
+        font-weight: 850;
+        margin-top: 4px;
+        letter-spacing: -.7px;
+    }
+
+    .sl-kpi-foot {
+        margin-top: 9px;
+        font-size: 11px;
+        color: #8593a9;
+    }
+
+    .sl-kpi-blue {
+        --kpi-color: #1769ff;
+        --kpi-soft: #eaf2ff;
+        --kpi-shadow: #1769ff30;
+    }
+
+    .sl-kpi-green {
+        --kpi-color: #10a982;
+        --kpi-soft: #e5faf3;
+        --kpi-shadow: #10a98230;
+    }
+
+    .sl-kpi-purple {
+        --kpi-color: #7758f5;
+        --kpi-soft: #f0edff;
+        --kpi-shadow: #7758f530;
+    }
+
+    .sl-kpi-red {
+        --kpi-color: #f04465;
+        --kpi-soft: #fff0f3;
+        --kpi-shadow: #f0446530;
+    }
+
+    /* CHARTS */
+
+    .sl-chart-panel {
+        padding: 22px;
+        height: 100%;
+    }
+
+    .sl-chart-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .sl-chart-header h5 {
+        font-size: 14px;
+        font-weight: 800;
+        color: #173b70;
+        margin: 0 0 6px;
+    }
+
+    .sl-chart-header p {
+        margin: 0;
+        color: #8a99af;
+        font-size: 11px;
+    }
+
+    .sl-chart-icon {
+        width: 37px;
+        height: 37px;
+        border-radius: 11px;
+        background: #edf4ff;
+        color: #1769ff;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+    }
+
+    .sl-chart-wrap {
+        position: relative;
+        height: 245px;
+    }
+
+    /* TABLE */
+
+    .sl-table-panel {
+        overflow: hidden;
+        margin-top: 22px;
+    }
+
+    .sl-table-header {
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 14px;
+        border-bottom: 1px solid #eaf0f8;
+    }
+
+    .sl-table-header h5 {
+        font-size: 15px;
+        font-weight: 800;
+        color: #173b70;
+        margin: 0 0 5px;
+    }
+
+    .sl-table-header p {
+        font-size: 11px;
+        color: #8a99af;
+        margin: 0;
+    }
+
+    .sl-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: separate;
+        border-spacing: 0;
+        font-size: 12px;
+    }
+
+    .sl-table thead th {
+        background: #f0f5fc;
+        color: #526a8b;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 15px 17px;
+        white-space: nowrap;
+        border-bottom: 1px solid #e0e9f5;
+    }
+
+    .sl-table tbody td {
+        color: #3c5578;
+        padding: 14px 17px;
+        border-bottom: 1px solid #edf2f9;
+        vertical-align: middle;
+    }
+
+    .sl-table tbody tr {
+        transition: background .2s;
+    }
+
+    .sl-table tbody tr:nth-child(even) {
+        background: #f9fbff;
+    }
+
+    .sl-table tbody tr:hover {
+        background: #eef5ff;
+    }
+
+    .sl-id {
+        display: inline-block;
+        background: #edf3ff;
+        color: #1769ff;
+        border-radius: 7px;
+        padding: 5px 8px;
+        font-weight: 800;
+        font-size: 11px;
+    }
+
+    .sl-book-title {
+        font-weight: 750;
+        color: #1d3e6b;
+    }
+
+    .sl-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .sl-status::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    .sl-status-returned {
+        background: #e4faf2;
+        color: #0a9b72;
+    }
+
+    .sl-status-issued {
+        background: #e8f1ff;
+        color: #1769ff;
+    }
+
+    .sl-status-overdue {
+        background: #fff0f2;
+        color: #e73755;
+    }
+
+    .sl-status-neutral {
+        background: #edf1f7;
+        color: #657791;
+    }
+
+    .sl-empty {
+        text-align: center;
+        padding: 45px 20px;
+        color: #8a99af;
+    }
+
+    .sl-empty i {
+        display: block;
+        font-size: 35px;
+        color: #b9c9e1;
+        margin-bottom: 12px;
+    }
+
+    .sl-empty strong {
+        display: block;
+        color: #36547d;
+        margin-bottom: 5px;
+    }
+
+    .sl-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 20px;
+        padding: 16px 20px;
+        background: #edf4ff;
+        border: 1px solid #dce8fa;
+        border-radius: 12px;
+        color: #617b9f;
+        font-size: 11px;
+    }
+
+    .sl-brand {
+        font-weight: 850;
+        color: #153d76;
+    }
+
+    @@media (max-width: 767px) {
+        .sl-page-heading h2 {
+            font-size: 22px;
+        }
+
+        .sl-filter,
+        .sl-chart-panel {
+            padding: 16px;
+        }
+
+        .sl-kpi-value {
+            font-size: 25px;
+        }
+
+        .sl-chart-wrap {
+            height: 220px;
+        }
+
+        .sl-table-header {
+            padding: 16px;
+        }
+    }
+
+    @@media print {
+        .sidebar,
+        .topbar,
+        .navbar,
+        .sl-no-print,
+        .btn,
+        button,
+        form,
+        footer {
+            display: none !important;
+        }
+
+        body,
+        .content,
+        .sl-reports {
+            margin: 0 !important;
+            padding: 0 !important;
+            background: white !important;
+        }
+
+        .sl-panel,
+        .sl-kpi {
+            box-shadow: none !important;
+            break-inside: avoid;
+        }
+
+        .sl-table thead th {
+            background: #e8eff9 !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .sl-table tbody tr:nth-child(even) {
+            background: #f5f8fc !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        @@page {
+            size: landscape;
+            margin: 12mm;
+        }
+    }
+</style>
+
+<div class="sl-reports">
+
+    <!-- PAGE HEADER -->
+
+    <div class="sl-page-heading">
+
+        <div class="sl-heading-left">
+            <div class="sl-heading-icon">
+                <i class="bi bi-bar-chart-line-fill"></i>
+            </div>
+
+            <div>
+                <h2>Reports & Analytics</h2>
+                <p>
+                    SmartLibrary Management System
+                    · Library insights and performance reports
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap sl-no-print">
+
+            <a href="/Admin/Report/Index"
+               class="btn sl-btn sl-btn-light">
+                <i class="bi bi-arrow-clockwise me-1"></i>
+                Refresh
+            </a>
+
+           <button type="button"
+        class="btn sl-btn sl-btn-primary"
+        onclick="downloadPdf()">
+    <i class="bi bi-file-earmark-pdf me-1"></i>
+    Download PDF
+</button>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTER PANEL -->
+
+    <div class="sl-panel sl-filter sl-no-print">
+
+        <div class="sl-section-title">
+            <i class="bi bi-sliders"></i>
+            Report Configuration
+        </div>
+
+        <form id="reportFilterForm"
+              action="/Admin/Report/Index"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-xl-4 col-lg-6">
+
+                    <label class="sl-label">REPORT PERIOD</label>
+
+                    <div class="sl-period-switch">
+
+                        <button type="button"
+                                class="sl-period-btn active"
+                                data-period="custom"
+                                onclick="setPeriod('custom')">
+                            <i class="bi bi-calendar3 me-1"></i>
+                            Custom Range
+                        </button>
+
+                        <button type="button"
+                                class="sl-period-btn"
+                                data-period="monthly"
+                                onclick="setPeriod('monthly')">
+                            Monthly
+                        </button>
+
+                        <button type="button"
+                                class="sl-period-btn"
+                                data-period="yearly"
+                                onclick="setPeriod('yearly')">
+                            Yearly
+                        </button>
+
+                    </div>
+
+                    <input type="hidden"
+                           id="periodType"
+                           name="periodType"
+                           value="custom" />
+
+                </div>
+
+
+                <div class="col-xl-2 col-md-4"> <label class="sl-label" for="fromDate">FROM DATE</label> <input type="date" id="fromDate" name="from" value="@fromValue" class="sl-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" required /> <div id="fromDateError" class="text-danger small mt-1" style="display:none;"></div> </div> <div class="col-xl-2 col-md-4"> <label class="sl-label" for="toDate">TO DATE</label> <input type="date" id="toDate" name="to" value="@toValue" class="sl-control" max="@DateTime.Today.ToString("yyyy-MM-dd")" required /> <div id="toDateError" class="text-danger small mt-1" style="display:none;"></div> </div>
+
+
+                <div class="col-xl-2 col-md-4">
+
+                    <label class="sl-label" for="reportType">
+                        REPORT TYPE
+                    </label>
+
+                    <select name="reportType"
+                            id="reportType"
+                            class="sl-control"
+                            required>
+
+                        @foreach (var type in reportTypes)
+                        {
+                            if (type == currentReportType)
+                            {
+                                <option value="@type" selected>@type</option>
+                            }
+                            else
+                            {
+                                <option value="@type">@type</option>
+                            }
+                        }
+
+                    </select>
+
+                </div>
+
+
+              <div class="col-xl-2 col-md-4">
+    <button type="button"
+            class="btn sl-btn sl-btn-primary w-100"
+            style="min-height:45px"
+            onclick="downloadPdf()">
+        <i class="bi bi-file-earmark-pdf me-1"></i>
+        Generate
+    </button>
+</div>
+
+            </div>
+
+        </form>
+
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mt-3 pt-3"
+             style="border-top:1px solid #e7edf7">
+
+            <small class="text-muted">
+                <i class="bi bi-info-circle me-1"></i>
+                Choose a period and report type to analyze library records.
+            </small>
+
+            <form action="/Admin/Report/ExportCsv"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="from" value="@fromValue" />
+                <input type="hidden" name="to" value="@toValue" />
+                <input type="hidden" name="reportType" value="@currentReportType" />
+
+                <button type="submit"
+                        class="btn sl-btn sl-btn-light">
+
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+                    Export CSV
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <!-- VALIDATION -->
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Please check the report filters.</strong>
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+
+    <!-- KPI CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="sl-kpi sl-kpi-blue">
+
+                <div class="sl-kpi-top">
+
+                    <div class="sl-kpi-icon">
+                        <i class="bi bi-journal-arrow-up"></i>
+                    </div>
+
+                    <span class="sl-kpi-tag">
+                        <i class="bi bi-bar-chart-fill me-1"></i>
+                        BORROWING
+                    </span>
+
+                </div>
+
+                <div class="sl-kpi-label">Total Issued</div>
+
+                <div class="sl-kpi-value">
+                    @totalIssued
+                </div>
+
+                <div class="sl-kpi-foot">
+                    Total book issue records
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="sl-kpi sl-kpi-green">
+
+                <div class="sl-kpi-top">
+
+                    <div class="sl-kpi-icon">
+                        <i class="bi bi-arrow-return-left"></i>
+                    </div>
+
+                    <span class="sl-kpi-tag">COMPLETED</span>
+
+                </div>
+
+                <div class="sl-kpi-label">Total Returned</div>
+
+                <div class="sl-kpi-value">
+                    @totalReturned
+                </div>
+
+                <div class="sl-kpi-foot">
+                    Books returned to the library
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="sl-kpi sl-kpi-purple">
+
+                <div class="sl-kpi-top">
+
+                    <div class="sl-kpi-icon">
+                        <i class="bi bi-book-half"></i>
+                    </div>
+
+                    <span class="sl-kpi-tag">IN CIRCULATION</span>
+
+                </div>
+
+                <div class="sl-kpi-label">Currently Issued</div>
+
+                <div class="sl-kpi-value">
+                    @activeIssued
+                </div>
+
+                <div class="sl-kpi-foot">
+                    Books not yet returned
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="sl-kpi sl-kpi-red">
+
+                <div class="sl-kpi-top">
+
+                    <div class="sl-kpi-icon">
+                        <i class="bi bi-exclamation-triangle"></i>
+                    </div>
+
+                    <span class="sl-kpi-tag">ATTENTION</span>
+
+                </div>
+
+                <div class="sl-kpi-label">Overdue Books</div>
+
+                <div class="sl-kpi-value">
+                    @(ViewBag.OverdueCount ?? 0)
+                </div>
+
+                <div class="sl-kpi-foot">
+                    Books past their due date
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ANALYTICS CHARTS -->
+
+    <div class="row g-3">
+
+        <div class="col-xl-7">
+
+            <div class="sl-panel sl-chart-panel">
+
+                <div class="sl-chart-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-activity me-2"
+                               style="color:#1769ff"></i>
+                            Books Issued vs Returned
+                        </h5>
+
+                        <p>Library circulation activity over time</p>
+                    </div>
+
+                    <div class="sl-chart-icon">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+
+                </div>
+
+                <div class="sl-chart-wrap">
+                    <canvas id="issuedChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-5">
+
+            <div class="sl-panel sl-chart-panel">
+
+                <div class="sl-chart-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-trophy me-2"
+                               style="color:#7758f5"></i>
+                            Most Borrowed Books
+                        </h5>
+
+                        <p>Popular titles by borrowing count</p>
+                    </div>
+
+                    <div class="sl-chart-icon"
+                         style="background:#f0edff;color:#7758f5">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+
+                </div>
+
+                <div class="sl-chart-wrap">
+                    <canvas id="mostBooksChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-12">
+
+            <div class="sl-panel sl-chart-panel">
+
+                <div class="sl-chart-header">
+
+                    <div>
+                        <h5>
+                            <i class="bi bi-people me-2"
+                               style="color:#10a982"></i>
+                            Most Active Members
+                        </h5>
+
+                        <p>Members ranked by borrowing activity</p>
+                    </div>
+
+                    <div class="sl-chart-icon"
+                         style="background:#e5faf3;color:#10a982">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                </div>
+
+                <div class="sl-chart-wrap"
+                     style="height:220px">
+                    <canvas id="mostMembersChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT RESULTS -->
+
+    <div class="sl-panel sl-table-panel">
+
+        <div class="sl-table-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-table me-2"
+                       style="color:#1769ff"></i>
+                    @currentReportType Report
+                </h5>
+
+                <p>
+                    Reporting period:
+                    @fromValue to @toValue
+                </p>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+
+                <span class="badge rounded-pill px-3 py-2"
+                      style="background:#eaf2ff;color:#1769ff">
+                    <i class="bi bi-shield-check me-1"></i>
+                    SmartLibrary
+                </span>
+
+                <button type="button"
+                        class="btn sl-btn sl-btn-light sl-no-print"
+                        onclick="window.print()">
+
+                    <i class="bi bi-printer me-1"></i>
+                    Print
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            @if (currentReportType == "Books")
+            {
+                var books = ViewBag.TableData as IEnumerable<Book>;
+
+                if (books != null && books.Any())
+                {
+                    <table class="sl-table">
+
+                        <thead>
+                            <tr>
+                                <th>BOOK</th>
+                                <th>AUTHOR</th>
+                                <th>CATEGORY</th>
+                                <th>TOTAL COPIES</th>
+                                <th>AVAILABLE</th>
+                                <th>AVAILABILITY</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var book in books)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="sl-id">BK-@book.BookId</span>
+                                        <div class="sl-book-title mt-2">
+                                            @book.Title
+                                        </div>
+                                    </td>
+
+                                    <td>@(book.Author?.Name ?? "-")</td>
+                                    <td>@(book.Category?.CategoryName ?? "-")</td>
+                                    <td>@book.TotalCopies</td>
+                                    <td>@book.AvailableCopies</td>
+
+                                    <td>
+                                        @if (book.AvailableCopies > 0)
+                                        {
+                                            <span class="sl-status sl-status-returned">
+                                                Available
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="sl-status sl-status-overdue">
+                                                Unavailable
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                }
+                else
+                {
+                    <div class="sl-empty">
+                        <i class="bi bi-journal-x"></i>
+                        <strong>No books found</strong>
+                        No book records are available for this report.
+                    </div>
+                }
+            }
+            else if (currentReportType == "Members")
+            {
+                var members = ViewBag.TableData as IEnumerable<LibraryUser>;
+
+                if (members != null && members.Any())
+                {
+                    <table class="sl-table">
+
+                        <thead>
+                            <tr>
+                                <th>MEMBER</th>
+                                <th>EMAIL ADDRESS</th>
+                                <th>PHONE</th>
+                                <th>USERNAME</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var member in members)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="sl-book-title">
+                                            @member.FullName
+                                        </div>
+                                    </td>
+
+                                    <td>@member.Email</td>
+                                    <td>@member.Phone</td>
+                                    <td>@member.Username</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                }
+                else
+                {
+                    <div class="sl-empty">
+                        <i class="bi bi-people"></i>
+                        <strong>No members found</strong>
+                        No member records are available for this report.
+                    </div>
+                }
+            }
+            else if (currentReportType == "Authors")
+            {
+                var authors = ViewBag.TableData as IEnumerable<Author>;
+
+                if (authors != null && authors.Any())
+                {
+                    <table class="sl-table">
+
+                        <thead>
+                            <tr>
+                                <th>AUTHOR ID</th>
+                                <th>AUTHOR NAME</th>
+                                <th>BIOGRAPHY</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var author in authors)
+                            {
+                                <tr>
+                                    <td>
+                                        <span class="sl-id">
+                                            AU-@author.AuthorId
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="sl-book-title">
+                                            @author.Name
+                                        </span>
+                                    </td>
+
+                                    <td>@(author.Biography ?? "-")</td>
+
+                                    <td>
+                                        <span class="sl-status sl-status-returned">
+                                            Active
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                }
+                else
+                {
+                    <div class="sl-empty">
+                        <i class="bi bi-person-lines-fill"></i>
+                        <strong>No authors found</strong>
+                        No author records are available.
+                    </div>
+                }
+            }
+            else if (
+                currentReportType == "All" ||
+                currentReportType == "Issued Books" ||
+                currentReportType == "Returned Books" ||
+                currentReportType == "Overdue Books")
+            {
+                var issues = ViewBag.TableData as IEnumerable<Issue>;
+
+                if (issues != null && issues.Any())
+                {
+                    <table class="sl-table">
+
+                        <thead>
+                            <tr>
+                                <th>ISSUE ID</th>
+                                <th>MEMBER</th>
+                                <th>BOOK TITLE</th>
+                                <th>ISSUE DATE</th>
+                                <th>DUE DATE</th>
+                                <th>RETURN DATE</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var issue in issues)
+                            {
+                                var isOverdue =
+                                    !issue.ReturnDate.HasValue &&
+                                    issue.DueDate.Date < DateTime.Today;
+
+                                var status = issue.ReturnDate.HasValue
+                                    ? "Returned"
+                                    : isOverdue
+                                        ? "Overdue"
+                                        : (issue.Status ?? "Issued");
+
+                                var statusClass =
+                                    status.Equals("Returned",
+                                        StringComparison.OrdinalIgnoreCase)
+                                        ? "sl-status-returned"
+                                        : status.Equals("Overdue",
+                                            StringComparison.OrdinalIgnoreCase)
+                                            ? "sl-status-overdue"
+                                            : "sl-status-issued";
+
+                                <tr>
+                                    <td>
+                                        <span class="sl-id">
+                                            #@issue.IssueId
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="sl-book-title">
+                                            @(issue.LibraryUser?.FullName ?? "-")
+                                        </span>
+                                    </td>
+
+                                    <td>@(issue.Book?.Title ?? "-")</td>
+
+                                    <td>
+                                        @issue.IssueDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @issue.DueDate.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        @(issue.ReturnDate.HasValue
+                                            ? issue.ReturnDate.Value.ToString("dd MMM yyyy")
+                                            : "-")
+                                    </td>
+
+                                    <td>
+                                        <span class="sl-status @statusClass">
+                                            @status
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                }
+                else
+                {
+                    <div class="sl-empty">
+                        <i class="bi bi-clipboard-data"></i>
+                        <strong>No report records found</strong>
+                        Try changing the date range or report type.
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="sl-empty">
+                    <i class="bi bi-bar-chart"></i>
+                    <strong>@currentReportType</strong>
+                    Your selected report needs its corresponding grouped data.
+                    Configure the report query in the Report Controller to display
+                    its detailed table here.
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="sl-footer">
+
+        <div>
+            <i class="bi bi-book-half me-2"></i>
+            <span class="sl-brand">SmartLibrary</span>
+            &nbsp;·&nbsp; Library Management & Analytics
+        </div>
+
+        <div>
+            <i class="bi bi-calendar-check me-1"></i>
+            Generated on @DateTime.Now.ToString("dd MMM yyyy, hh:mm tt")
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        (function () {
+
+            const issued =
+                @Html.Raw(ViewBag.IssuedSeriesJson ?? "[]");
+
+            const returned =
+                @Html.Raw(ViewBag.ReturnedSeriesJson ?? "[]");
+
+            const books =
+                @Html.Raw(ViewBag.BookBorrowJson ?? "[]");
+
+            const members =
+                @Html.Raw(ViewBag.MemberBorrowJson ?? "[]");
+
+
+            const chartFont = {
+                family: "'Segoe UI', sans-serif",
+                size: 11
+            };
+
+
+            function createLineChart(id, issuedData, returnedData) {
+
+                const canvas = document.getElementById(id);
+
+                if (!canvas || typeof Chart === "undefined")
+                    return;
+
+                const labels = [];
+                const issuedCounts = [];
+                const returnedCounts = [];
+
+                (issuedData || []).forEach(function (item) {
+                    labels.push(item.Date);
+                    issuedCounts.push(item.Count);
+                });
+
+                const returnedMap = {};
+
+                (returnedData || []).forEach(function (item) {
+                    returnedMap[item.Date] = item.Count;
+                });
+
+                const mergedLabels = Array.from(new Set(
+                    labels.concat(
+                        (returnedData || []).map(x => x.Date)
+                    )
+                )).sort();
+
+                mergedLabels.forEach(function (date) {
+                    if (!labels.includes(date)) {
+                        issuedCounts.push(0);
+                    }
+                });
+
+                const finalIssued = mergedLabels.map(function (date) {
+                    const item = (issuedData || []).find(x => x.Date === date);
+                    return item ? item.Count : 0;
+                });
+
+                const finalReturned = mergedLabels.map(function (date) {
+                    return returnedMap[date] || 0;
+                });
+
+                new Chart(canvas, {
+                    type: "line",
+
+                    data: {
+                        labels: mergedLabels,
+
+                        datasets: [
+                            {
+                                label: "Issued",
+                                data: finalIssued,
+                                borderColor: "#1769ff",
+                                backgroundColor: "rgba(23,105,255,.10)",
+                                borderWidth: 3,
+                                pointRadius: 3,
+                                pointHoverRadius: 5,
+                                tension: .38,
+                                fill: true
+                            },
+                            {
+                                label: "Returned",
+                                data: finalReturned,
+                                borderColor: "#10a982",
+                                backgroundColor: "rgba(16,169,130,.06)",
+                                borderWidth: 2,
+                                pointRadius: 3,
+                                tension: .38,
+                                borderDash: [5, 4],
+                                fill: false
+                            }
+                        ]
+                    },
+
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        interaction: {
+                            intersect: false,
+                            mode: "index"
+                        },
+
+                        plugins: {
+                            legend: {
+                                position: "top",
+                                align: "end",
+                                labels: {
+                                    usePointStyle: true,
+                                    pointStyle: "circle",
+                                    boxWidth: 7,
+                                    padding: 18,
+                                    font: chartFont
+                                }
+                            },
+
+                            tooltip: {
+                                backgroundColor: "#092957",
+                                padding: 12,
+                                cornerRadius: 8
+                            }
+                        },
+
+                        scales: {
+                            x: {
+                                grid: { display: false },
+                                ticks: { font: chartFont, color: "#8493aa" },
+                                border: { display: false }
+                            },
+
+                            y: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, font: chartFont },
+                                grid: { color: "#edf2f9" },
+                                border: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+
+            function createBarChart(id, data, label, color) {
+
+                const canvas = document.getElementById(id);
+
+                if (!canvas || typeof Chart === "undefined")
+                    return;
+
+                const safeData = data || [];
+
+                const labels = safeData.map(function (item) {
+                    return item.Title || item.Name || "Unknown";
+                });
+
+                const counts = safeData.map(function (item) {
+                    return item.Count || 0;
+                });
+
+                new Chart(canvas, {
+                    type: "bar",
+
+                    data: {
+                        labels: labels,
+
+                        datasets: [{
+                            label: label,
+                            data: counts,
+                            backgroundColor: color,
+                            borderRadius: 6,
+                            borderSkipped: false,
+                            maxBarThickness: 23
+                        }]
+                    },
+
+                    options: {
+                        indexAxis: "y",
+                        responsive: true,
+                        maintainAspectRatio: false,
+
+                        plugins: {
+                            legend: { display: false },
+
+                            tooltip: {
+                                backgroundColor: "#092957",
+                                padding: 12,
+                                cornerRadius: 8
+                            }
+                        },
+
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: { precision: 0, font: chartFont },
+                                grid: { color: "#edf2f9" },
+                                border: { display: false }
+                            },
+
+                            y: {
+                                grid: { display: false },
+                                ticks: { font: chartFont, color: "#526a8b" },
+                                border: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+
+            createLineChart(
+                "issuedChart",
+                issued,
+                returned
+            );
+
+            createBarChart(
+                "mostBooksChart",
+                books,
+                "Borrowings",
+                "#3985ff"
+            );
+
+            createBarChart(
+                "mostMembersChart",
+                members,
+                "Borrowings",
+                "#10a982"
+            );
+
+        })();
+        function validateReportDates(showErrors = true) { const fromInput = document.getElementById("fromDate"); const toInput = document.getElementById("toDate"); const fromError = document.getElementById("fromDateError"); const toError = document.getElementById("toDateError"); const today = new Date(); today.setHours(0, 0, 0, 0); const from = fromInput.value; const to = toInput.value; let valid = true; fromError.textContent = ""; toError.textContent = ""; fromError.style.display = "none"; toError.style.display = "none"; if (!from) { fromError.textContent = "From Date is required."; fromError.style.display = "block"; valid = false; } if (!to) { toError.textContent = "To Date is required."; toError.style.display = "block"; valid = false; } if (!valid) return false; const fromDate = new Date(from + "T00:00:00"); const toDate = new Date(to + "T00:00:00"); if (Number.isNaN(fromDate.getTime())) { fromError.textContent = "Please select a valid From Date."; fromError.style.display = "block"; valid = false; } if (Number.isNaN(toDate.getTime())) { toError.textContent = "Please select a valid To Date."; toError.style.display = "block"; valid = false; } if (!valid) return false; if (fromDate > today) { fromError.textContent = "From Date cannot be in the future."; fromError.style.display = "block"; valid = false; } if (toDate > today) { toError.textContent = "To Date cannot be in the future."; toError.style.display = "block"; valid = false; } if (fromDate > toDate) { toError.textContent = "To Date must be on or after From Date."; toError.style.display = "block"; valid = false; } return valid; } document.getElementById("fromDate").addEventListener("change", function () { validateReportDates(); }); document.getElementById("toDate").addEventListener("change", function () { validateReportDates(); }); document.getElementById("reportFilterForm").addEventListener("submit", function (event) { if (!validateReportDates()) { event.preventDefault(); } });
+
+        function setPeriod(period) {
+
+            document.getElementById("periodType").value = period;
+
+            document.querySelectorAll(".sl-period-btn").forEach(function (btn) {
+                btn.classList.toggle(
+                    "active",
+                    btn.dataset.period === period
+                );
+            });
+
+            const from = document.getElementById("fromDate");
+            const to = document.getElementById("toDate");
+
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, "0");
+            const dd = String(today.getDate()).padStart(2, "0");
+
+            if (period === "monthly") {
+
+                from.value = yyyy + "-" + mm + "-01";
+                to.value = yyyy + "-" + mm + "-" + dd;
+
+            } else if (period === "yearly") {
+
+                from.value = yyyy + "-01-01";
+                to.value = yyyy + "-" + mm + "-" + dd;
+
+            }
+        }
+
+
+        function downloadPdf() {
+            if (!validateReportDates()) {
+                return;
+            }
+
+            const from = document.getElementById("fromDate").value;
+            const to = document.getElementById("toDate").value;
+            const reportType = document.getElementById("reportType").value;
+            const periodType = document.getElementById("periodType").value;
+
+    const tokenInput = document.querySelector(
+        '#reportFilterForm input[name="__RequestVerificationToken"]'
+    );
+
+    if (!from || !to) {
+        alert("Please select From Date and To Date.");
+        return;
+    }
+
+    if (from > to) {
+        alert("From Date cannot be after To Date.");
+        return;
+    }
+
+    if (!tokenInput) {
+        alert("Anti-forgery token not found. Refresh the page.");
+        return;
+    }
+
+    const form = document.createElement("form");
+    form.method = "POST";
+    form.action = '@Url.Action("ExportPdf", "Report", new { area = "Admin" })';
+
+    const fields = {
+        from: from,
+        to: to,
+        reportType: reportType,
+        periodType: periodType,
+        __RequestVerificationToken: tokenInput.value
+    };
+
+    for (const key in fields) {
+        const input = document.createElement("input");
+        input.type = "hidden";
+        input.name = key;
+        input.value = fields[key];
+        form.appendChild(input);
+    }
+
+    document.body.appendChild(form);
+
+    alert("PDF request is being sent...");
+
+    form.submit();
+}
+    </script>
+    }

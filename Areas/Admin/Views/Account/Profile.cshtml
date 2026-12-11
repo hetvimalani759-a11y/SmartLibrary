@@ -1,0 +1,65 @@
+@model SmartLibrary.Models.LibraryUser
+
+@{
+	Layout = "~/Views/Shared/_AdminLayout.cshtml";
+	ViewData["Title"] = "My Profile";
+}
+
+<div class="page-header">
+	<div>
+		<h2><i class="bi bi-person-circle me-2"></i> My Profile</h2>
+		<p>View your profile information</p>
+	</div>
+
+	<div>
+	</div>
+</div>
+
+<div class="category-card">
+
+	@if (TempData["Success"] != null)
+	{
+		<div class="alert alert-success">@TempData["Success"]</div>
+	}
+
+	<dl class="row">
+		<dt class="col-sm-3">Full Name</dt>
+		<dd class="col-sm-9">@Model.FullName</dd>
+
+		<dt class="col-sm-3">Email</dt>
+		<dd class="col-sm-9">@Model.Email</dd>
+
+		<dt class="col-sm-3">Phone</dt>
+		<dd class="col-sm-9">@Model.Phone</dd>
+
+		<dt class="col-sm-3">Username</dt>
+		<dd class="col-sm-9">@Model.Username</dd>
+
+		<dt class="col-sm-3">Account Status</dt>
+		<dd class="col-sm-9">@(Model.IsActive ? "Active" : "Inactive")</dd>
+
+		<dt class="col-sm-3">Created</dt>
+		<dd class="col-sm-9">@Model.CreatedAt.ToString("yyyy-MM-dd")</dd>
+	</dl>
+
+	<div class="mt-3">
+		<a href="@Url.Action("ChangePassword", "Account", new { area = "Admin" })"
+		   class="btn btn-warning">
+			<i class="bi bi-key me-1"></i> Change Password
+		</a>
+		<form asp-area="Admin"
+			  asp-controller="Account"
+			  asp-action="Logout"
+			  method="post">
+
+			@Html.AntiForgeryToken()
+
+			<button type="submit"
+					class="dropdown-item text-danger">
+				<i class="bi bi-box-arrow-right me-1"></i>
+				Logout
+			</button>
+		</form>
+	</div>
+
+</div>

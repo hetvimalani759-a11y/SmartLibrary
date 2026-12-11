@@ -1,0 +1,389 @@
+﻿@using System.Linq
+@using System.Collections.Generic
+@using SmartLibrary.Models
+@model IEnumerable<SmartLibrary.Models.Issue>
+@{
+	ViewData["Title"] = "My Issued Books"; Layout = "~/Views/Shared/_Layout.cshtml"; List<Issue> issuedBooks = Model as List<Issue> ?? new List<Issue>();  var renewalRequests = ViewBag.RenewalRequests as List<RenewalRequest> ?? new List<RenewalRequest>();
+}
+<div class="library-page"> <div class="container py-5"> <!-- Header --> <div class="page-header"> <div> <span class="page-label"> <i class="bi bi-book-half"></i> MY LIBRARY </span> <h1>My Issued Books</h1> <p> Books you are currently borrowing from the library. </p> </div> <a asp-controller="Book" asp-action="Index" class="btn btn-primary"> <i class="bi bi-search"></i> Browse Books </a> </div> <!-- Success Message --> @if (TempData["Success"] != null) {
+	<div class="alert alert-success alert-dismissible border-0 shadow-sm"> <i class="bi bi-check-circle me-2"></i> @TempData["Success"] <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"> </button> </div>
+}
+<!-- Error Message --> @if (TempData["Error"] != null) {
+<div class="alert alert-danger alert-dismissible border-0 shadow-sm"> <i class="bi bi-exclamation-circle me-2"></i> @TempData["Error"] <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"> </button> </div>
+}
+ @if (issuedBooks.Any())
+{
+	<!-- Book Count --> <div class="library-count"> <span> <strong>@issuedBooks.Count</strong> @(issuedBooks.Count == 1 ? "book" : "books") currently issued </span> </div> <!-- Issued Books --> <div class="row g-4"> @foreach (var issue in issuedBooks) { var today = DateTime.Today; var dueDate = issue.DueDate.Date; var overdueDays = today > dueDate ? (today - dueDate).Days : 0; var currentFine = overdueDays * 10m; if (issue.ReturnDate != null) { currentFine = issue.OverdueFine; overdueDays = issue.OverdueDays; } var isOverdue = overdueDays > 0; var latestRenewal = renewalRequests .Where(r => r.IssueId == issue.IssueId) .OrderByDescending(r => r.RequestDate) .FirstOrDefault(); var hasPendingRenewal = renewalRequests.Any(r => r.IssueId == issue.IssueId && r.Status == "Pending"); var canRequestRenewal = issue.ReturnDate == null && issue.Status == "Issued" && issue.DueDate.Date >= DateTime.Today && issue.RenewalCount < 2 && !hasPendingRenewal;
+		<div class="col-lg-6">
+			<div class="issued-card">
+				<!-- Book Information --> <div class="book-section">
+			
+
+@if(!string.IsNullOrWhiteSpace(issue.Book?.CoverImage))
+{
+						<img src="@issue.Book.CoverImage"
+							 alt="@(issue.Book.Title ?? "Book Cover")"
+							 class="book-cover"
+							 onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+
+						<div class="book-cover no-cover" style="display:none;">
+							<i class="bi bi-book"></i>
+						</div>
+					}
+else
+					{
+						<div class="book-cover no-cover">
+							<i class="bi bi-book"></i>
+						</div>
+					}
+
+
+
+	<div class="book-info"> @if (issue.Book?.Category != null) {
+		<span class="category"> @issue.Book.Category.CategoryName </span>
+	}
+	<h3> @(issue.Book?.Title ?? "Unknown Book") </h3> <p class="author"> <i class="bi bi-person"></i> @(issue.Book?.Author?.Name ?? "Unknown Author") </p> </div> </div> <!-- Issue and Due Dates --> <div class="date-section"> <div class="date-item"> <span>Issue Date</span> <strong> @issue.IssueDate.ToString("dd MMM yyyy") </strong> </div> <div class="date-item @(isOverdue ? "overdue" : "")"> <span>Due Date</span> <strong> @issue.DueDate.ToString("dd MMM yyyy") </strong> @if (isOverdue) {
+	<small> <i class="bi bi-exclamation-triangle"></i> Overdue </small>
+}
+</div> </div> <!-- Overdue Fine --> <div class="fine-info mt-3 p-3 rounded"> <div class="d-flex justify-content-between align-items-center"> <span class="fw-semibold"> <i class="bi bi-currency-rupee me-1"></i> Current Overdue Fine </span> <span class="badge @(currentFine > 0 ? "bg-danger" : "bg-success")"> ₹@currentFine.ToString("0.00") </span> </div> <div class="small text-muted mt-2"> Overdue Days: @overdueDays </div> @if (currentFine > 0) {
+<div class="small text-danger mt-1"> Fine is calculated at ₹10 per overdue day. </div>
+} else
+{
+
+	<div class="small text-success mt-1"> No overdue fine currently. </div>
+}
+</div> <!-- Renewal Information --> <div class="renewal-info mt-3 p-3 rounded"> <div class="d-flex justify-content-between align-items-center flex-wrap gap-2"> <span class="fw-semibold"> <i class="bi bi-arrow-repeat me-1"></i> Renewals Used </span> <span class="badge @(issue.RenewalCount >= 2 ? "bg-danger" : "bg-primary")"> @issue.RenewalCount / 2 </span> </div> @if (latestRenewal != null) {
+<div class="mt-2"> <span class="text-muted small"> Latest Renewal Request: </span> @if (latestRenewal.Status == "Pending") {
+	<span class="badge bg-warning text-dark"> Pending Admin Approval </span>
+} else if (latestRenewal.Status == "Approved")
+{
+
+	<span class="badge bg-success"> Approved </span>
+}
+else if (latestRenewal.Status == "Rejected")
+{
+
+	<span class="badge bg-danger"> Rejected </span>
+}
+else
+{
+
+	<span class="badge bg-secondary"> @latestRenewal.Status </span>
+}
+</div> @if (!string.IsNullOrWhiteSpace( latestRenewal.AdminRemark)) {
+<div class="small text-muted mt-2"> Admin Remark: @latestRenewal.AdminRemark </div>
+}
+ } @if(canRequestRenewal) {
+	<form asp-controller="Library" asp-action="RenewBook" method="post" class="mt-3" onsubmit="return confirm('Submit a renewal request for this book?');"> @Html.AntiForgeryToken() <input type="hidden" name="issueId" value="@issue.IssueId" /> <button type="submit" class="btn btn-outline-primary w-100"> <i class="bi bi-arrow-repeat me-1"></i> Request Book Renewal </button> </form>
+} else if (hasPendingRenewal)
+{
+
+	<div class="small text-warning mt-2"> Your request is awaiting admin approval. </div>
+}
+else if (issue.RenewalCount >= 2)
+{
+
+	<div class="small text-danger mt-2"> Maximum renewals reached. Please return this book. </div>
+}
+else if (issue.DueDate.Date < DateTime.Today)
+{
+
+	<div class="small text-danger mt-2"> This book is overdue and cannot be renewed online. </div>
+}
+</div> <!-- Actions --> <div class="card-actions"> <!-- Book Details --> <a asp-controller="Library" asp-action="Details" asp-route-id="@issue.IssueId" class="btn btn-outline-primary"> <i class="bi bi-eye"></i> Details </a> <!-- Return Status --> @if (issue.ReturnRequestedAt.HasValue) {
+<button type="button" class="btn btn-warning" disabled> <i class="bi bi-clock-history"></i> Return Requested </button> <div class="small text-muted mt-2"> Your return request was submitted on @issue.ReturnRequestedAt.Value.ToString("dd MMM yyyy, hh:mm tt"). Please bring the book to the library. It will remain issued until the librarian confirms receipt. </div>
+} else if (issue.ReturnDate == null && issue.Status == "Issued")
+{
+
+	<button type="button" class="btn btn-primary" onclick="showReturnNotice(@issue.IssueId)"> <i class="bi bi-arrow-return-left"></i> Return Book </button>
+}
+</div> </div> </div>
+}
+</div>
+} else
+{
+
+	<!-- Empty State --> <div class="empty-state"> <div class="empty-icon"> <i class="bi bi-book"></i> </div> <h2>No Issued Books</h2> <p> You don't have any books borrowed right now. Browse the library and find something interesting to read. </p> <a asp-controller="Book" asp-action="Index" class="btn btn-primary"> <i class="bi bi-search"></i> Browse Books </a> </div>
+}
+</div> </div> <!-- Return Notice Popup --> <!-- Keep this outside the book loop --> <div id="returnNoticeOverlay" role="dialog" aria-modal="true" aria-labelledby="returnNoticeHeading" aria-hidden="true"> <div id="returnNoticeBox"> <h5 id="returnNoticeHeading"> <i class="bi bi-info-circle text-primary me-2"></i> Book Return Notice </h5> <p> <strong>Physical Return Required</strong> </p> <p> Please visit the library and physically return this book to the librarian. </p> <p> The book will be marked as returned only after the librarian receives and confirms it. </p> <!-- Actual Return Request Form --> <form id="returnRequestForm" asp-controller="Library" asp-action="RequestReturn" method="post"> @Html.AntiForgeryToken() <input type="hidden" id="returnIssueId" name="issueId" value="" /> <div class="text-end"> <button type="button" class="btn btn-outline-secondary me-2" onclick="hideReturnNotice()"> Cancel </button> <button type="submit" class="btn btn-primary px-4"> Understood </button> </div> </form> </div> </div><style>
+.library-page {
+background: #f8f9fc;
+min-height: calc(100vh - 80px);
+}
+
+.page-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 30px;
+gap: 20px;
+}
+
+.page-label {
+color: #4f46e5;
+font-size: 13px;
+font-weight: 700;
+letter-spacing: .8px;
+}
+
+.page-header h1 {
+font-size: 34px;
+font-weight: 700;
+margin: 8px 0;
+color: #202124;
+}
+
+.page-header p {
+color: #777;
+margin: 0;
+}
+
+.library-count {
+background: white;
+border-radius: 12px;
+padding: 15px 20px;
+margin-bottom: 20px;
+color: #666;
+box-shadow: 0 4px 15px rgba(0, 0, 0, .04);
+}
+
+.library-count strong {
+color: #4f46e5;
+}
+
+.issued-card {
+background: white;
+border-radius: 18px;
+padding: 22px;
+box-shadow: 0 7px 25px rgba(0, 0, 0, .06);
+transition: box-shadow .2s ease;
+}
+
+.issued-card:hover {
+box-shadow: 0 10px 30px rgba(0, 0, 0, .09);
+}
+
+.book-section {
+display: flex;
+gap: 18px;
+}
+
+.book-cover {
+width: 100px;
+height: 135px;
+object-fit: cover;
+border-radius: 10px;
+flex-shrink: 0;
+}
+
+.no-cover {
+background: #eef0f5;
+display: flex;
+justify-content: center;
+align-items: center;
+color: #999;
+font-size: 35px;
+}
+
+.book-info {
+padding-top: 5px;
+min-width: 0;
+}
+
+.category {
+color: #6366f1;
+font-size: 12px;
+font-weight: 700;
+text-transform: uppercase;
+}
+
+.book-info h3 {
+font-size: 20px;
+font-weight: 650;
+margin: 7px 0;
+word-break: break-word;
+}
+
+.author {
+color: #777;
+font-size: 14px;
+margin: 0;
+}
+
+.date-section {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 12px;
+margin-top: 20px;
+padding-top: 18px;
+border-top: 1px solid #eee;
+}
+
+.date-item {
+background: #f8f9fc;
+padding: 12px;
+border-radius: 10px;
+display: flex;
+flex-direction: column;
+gap: 4px;
+}
+
+.date-item span {
+color: #777;
+font-size: 12px;
+}
+
+.date-item strong {
+font-size: 14px;
+}
+
+.date-item.overdue {
+background: #fff0f0;
+color: #c62828;
+}
+
+.date-item small {
+font-size: 11px;
+color: #c62828;
+}
+
+.fine-info {
+background: #fff7ed;
+border: 1px solid #fed7aa;
+}
+
+.fine-info .badge {
+font-size: 14px;
+padding: 8px 12px;
+}
+
+.renewal-info {
+background: #f5f7ff;
+border: 1px solid #e0e7ff;
+}
+
+.renewal-info .badge {
+white-space: normal;
+}
+
+.card-actions {
+display: flex;
+flex-wrap: wrap;
+gap: 10px;
+margin-top: 18px;
+align-items: center;
+}
+
+.card-actions > .btn {
+flex: 1;
+}
+
+.card-actions .small {
+flex-basis: 100%;
+}
+
+.empty-state {
+background: white;
+border-radius: 20px;
+padding: 70px 30px;
+text-align: center;
+box-shadow: 0 7px 25px rgba(0, 0, 0, .05);
+}
+
+.empty-icon {
+width: 80px;
+height: 80px;
+background: #eef2ff;
+color: #4f46e5;
+border-radius: 50%;
+display: flex;
+justify-content: center;
+align-items: center;
+margin: 0 auto 20px;
+font-size: 35px;
+}
+
+.empty-state h2 {
+font-size: 25px;
+font-weight: 650;
+}
+
+.empty-state p {
+color: #777;
+max-width: 500px;
+margin: 10px auto 25px;
+}
+/* Return Notice Popup */
+
+#returnNoticeOverlay {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, .35);
+z-index: 9999;
+align-items: center;
+justify-content: center;
+padding: 20px;
+}
+
+#returnNoticeBox {
+width: 100%;
+max-width: 420px;
+background: #fff;
+border-radius: 12px;
+padding: 25px;
+box-shadow: 0 8px 25px rgba(0, 0, 0, .12);
+color: #222;
+}
+
+#returnNoticeBox h5 {
+margin-bottom: 16px;
+font-weight: 700;
+}
+
+#returnNoticeBox p {
+line-height: 1.7;
+}
+
+@@media (max-width: 600px) {
+.page-header {
+flex-direction: column;
+align-items: flex-start;
+}
+
+.page-header h1 {
+font-size: 28px;
+}
+
+.book-section {
+gap: 12px;
+}
+
+.book-cover {
+width: 80px;
+height: 110px;
+}
+
+.book-info h3 {
+font-size: 17px;
+}
+
+.date-section {
+grid-template-columns: 1fr;
+}
+
+.card-actions {
+flex-direction: column;
+align-items: stretch;
+}
+
+.card-actions > .btn {
+width: 100%;
+}
+
+.empty-state {
+padding: 50px 20px;
+}
+}
+</style>
+<script>function showReturnNotice(issueId) { const overlay = document.getElementById("returnNoticeOverlay"); const issueInput = document.getElementById("returnIssueId"); if (overlay && issueInput) { issueInput.value = issueId; overlay.style.display = "flex"; overlay.setAttribute("aria-hidden", "false"); const understoodButton = overlay.querySelector('button[type="submit"]'); if (understoodButton) { understoodButton.focus(); } } } function hideReturnNotice() { const overlay = document.getElementById("returnNoticeOverlay"); if (overlay) { overlay.style.display = "none"; overlay.setAttribute("aria-hidden", "true"); } } document.addEventListener("keydown", function (event) { if (event.key === "Escape") { hideReturnNotice(); } }); document.addEventListener("click", function (event) { const overlay = document.getElementById("returnNoticeOverlay"); if (overlay && event.target === overlay) { hideReturnNotice(); } });</script>

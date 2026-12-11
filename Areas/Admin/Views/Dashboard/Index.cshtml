@@ -1,0 +1,744 @@
+﻿@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Dashboard";
+
+
+var totalBooks = ViewBag.TotalBooks ?? 0;
+    var totalMembers = ViewBag.TotalMembers ?? 0;
+    var issuedBooks = ViewBag.IssuedBooks ?? 0;
+    var returnedBooks = ViewBag.ReturnedBooks ?? 0;
+    var unreadMessages = ViewBag.UnreadMessages ?? 0;
+    var paidMemberships = ViewBag.PaidMemberships ?? 0;
+var pendingMemberships = ViewBag.PendingMemberships ?? 0;
+var totalMembershipRevenue = ViewBag.TotalMembershipRevenue ?? 0m;
+
+}
+
+<div class="dashboard-page fade-up">
+
+    
+    <!-- ============================= -->
+    <!-- WELCOME HEADER -->
+    <!-- ============================= -->
+
+    <div class="dashboard-header">
+
+        <div>
+
+            <span class="dashboard-label">
+                LIBRARY OVERVIEW
+            </span>
+
+            <h2>
+                Welcome back, Admin 👋
+            </h2>
+
+            <p>
+                Here's what's happening in your library today.
+            </p>
+
+        </div>
+
+        <div class="dashboard-date">
+
+            <i class="bi bi-calendar3"></i>
+
+            @DateTime.Now.ToString("dd MMM yyyy")
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- STAT CARDS -->
+    <!-- ============================= -->
+
+    <div class="stats-grid">
+
+
+        <!-- BOOKS -->
+
+        <a href="/Admin/Book/Index"
+           class="stat-card dashboard-link">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon books-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+
+                <span class="stat-badge">
+                    Library
+                </span>
+
+            </div>
+
+            <h2 class="counter"
+                data-target="@totalBooks">
+
+                @totalBooks
+
+            </h2>
+
+            <p>Total Books</p>
+
+            <div class="stat-footer">
+
+                <span>
+                    <i class="bi bi-book"></i>
+                    Books available in library
+                </span>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </div>
+
+        </a>
+
+
+        <!-- MEMBERS -->
+
+        <a href="/Admin/Member/Index"
+           class="stat-card dashboard-link">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon members-icon">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+
+                <span class="stat-badge">
+                    Users
+                </span>
+
+            </div>
+
+            <h2 class="counter"
+                data-target="@totalMembers">
+
+                @totalMembers
+
+            </h2>
+
+            <p>Total Members</p>
+
+            <div class="stat-footer">
+
+                <span>
+                    <i class="bi bi-person-check"></i>
+                    Registered library members
+                </span>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </div>
+
+        </a>
+
+
+        <!-- ISSUED -->
+
+        <a href="/Admin/Issue/Index"
+           class="stat-card dashboard-link">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon issued-icon">
+                    <i class="bi bi-journal-check"></i>
+                </div>
+
+                <span class="stat-badge">
+                    Active
+                </span>
+
+            </div>
+
+            <h2 class="counter"
+                data-target="@issuedBooks">
+
+                @issuedBooks
+
+            </h2>
+
+            <p>Issued Books</p>
+
+            <div class="stat-footer">
+
+                <span>
+                    <i class="bi bi-clock-history"></i>
+                    Currently issued
+                </span>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </div>
+
+        </a>
+
+
+        <!-- RETURNED -->
+
+        <a href="/Admin/Issue/ReturnList"
+           class="stat-card dashboard-link">
+
+            <div class="stat-card-top">
+
+                <div class="stat-icon returned-icon">
+                    <i class="bi bi-arrow-return-left"></i>
+                </div>
+
+                <span class="stat-badge">
+                    Completed
+                </span>
+
+            </div>
+
+            <h2 class="counter"
+                data-target="@returnedBooks">
+
+                @returnedBooks
+
+            </h2>
+
+            <p>Returned Books</p>
+
+            <div class="stat-footer">
+
+                <span>
+                    <i class="bi bi-check-circle"></i>
+                    Successfully returned
+                </span>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </div>
+
+        </a>
+        <!-- CONTACT MESSAGES --> <a href="/Admin/Message/Index" class="stat-card dashboard-link"> <div class="stat-card-top"> <div class="stat-icon members-icon"> <i class="bi bi-envelope-fill"></i> </div> <span class="stat-badge"> @(unreadMessages > 0 ? "New Messages" : "Messages") </span> </div> <h2 class="counter" data-target="@unreadMessages"> @unreadMessages </h2> <p>Unread Messages</p> <div class="stat-footer"> <span> <i class="bi bi-envelope"></i> Contact Us messages from users </span> <i class="bi bi-arrow-right"></i> </div> </a>
+        <a href="/Admin/Issue/OverdueHistory"
+           class="stat-card dashboard-link">
+
+            
+            <div class="stat-card-top">
+                <div class="stat-icon issued-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <span class="stat-badge">Overdue</span>
+            </div>
+
+            <h2>
+                <i class="bi bi-arrow-up-right"></i>
+            </h2>
+
+            <p>Overdue History</p>
+
+            <div class="stat-footer">
+                <span>
+                    <i class="bi bi-currency-rupee"></i>
+                    View overdue books and fine payments
+                </span>
+
+                <i class="bi bi-arrow-right"></i>
+            </div>
+            
+
+        </a>
+
+        </div>
+
+    <!-- MEMBERSHIP PAYMENT STATISTICS -->
+
+<div class="stats-grid membership-stats-grid">
+
+<div class="stat-card">
+    <div class="stat-card-top">
+        <div class="stat-icon members-icon">
+            <i class="bi bi-person-check-fill"></i>
+        </div>
+        <span class="stat-badge">Successful</span>
+    </div>
+
+    <h2 class="counter" data-target="@paidMemberships">
+        @paidMemberships
+    </h2>
+
+    <p>Paid Memberships</p>
+    <div class="stat-footer">
+        <span>Successfully paid memberships</span>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-card-top">
+        <div class="stat-icon issued-icon">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+        <span class="stat-badge">Pending</span>
+    </div>
+
+    <h2 class="counter" data-target="@pendingMemberships">
+        @pendingMemberships
+    </h2>
+
+    <p>Pending Payments</p>
+    <div class="stat-footer">
+        <span>Memberships awaiting payment</span>
+    </div>
+</div>
+
+<div class="stat-card">
+    <div class="stat-card-top">
+        <div class="stat-icon returned-icon">
+            <i class="bi bi-currency-rupee"></i>
+        </div>
+        <span class="stat-badge">Revenue</span>
+    </div>
+
+    <h2>
+        ₹@(((decimal)totalMembershipRevenue).ToString("N2"))
+    </h2>
+
+    <p>Total Membership Revenue</p>
+    <div class="stat-footer">
+        <span>Total amount recorded for paid memberships</span>
+    </div>
+</div>
+
+</div>
+    <!-- ============================= -->
+    <!-- MAIN DASHBOARD GRID -->
+    <!-- ============================= -->
+
+    <div class="dashboard-grid">
+
+
+        <!-- LIBRARY STATISTICS -->
+
+        <div class="dashboard-card statistics-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h4>
+                        Library Statistics
+                    </h4>
+
+                    <p>
+                        Overview of library activity
+                    </p>
+
+                </div>
+
+                <a href="/Admin/Report/Index"
+                   class="card-menu"
+                   title="View Reports"
+                   style="position:relative;z-index:99999;pointer-events:auto;cursor:pointer;">
+
+                    <i class="bi bi-bar-chart-line"></i>
+
+                </a>
+
+            </div>
+
+
+            <div class="chart-container">
+
+                <div class="chart-placeholder">
+
+                    <div class="chart-icon">
+                        <i class="bi bi-bar-chart-line"></i>
+                    </div>
+
+                    <h5>
+                        Library Activity
+                    </h5>
+
+                    <p>
+                        View detailed statistics and reports.
+                    </p>
+
+                    <a href="/Admin/Report/Index"
+                       class="btn btn-sm btn-primary"
+                       style="position:relative;z-index:99999;pointer-events:auto;cursor:pointer;">
+
+                        View Reports
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECENT ACTIVITY -->
+
+        <div class="dashboard-card activity-card">
+
+            <div class="card-header">
+
+                <div>
+
+                    <h4>
+                        Recent Activity
+                    </h4>
+
+                    <p>
+                        Latest library activities
+                    </p>
+
+                </div>
+
+                <i class="bi bi-activity activity-header-icon"></i>
+
+            </div>
+
+
+            <div class="activity-list">
+
+
+                <a href="/Admin/Book/Index"
+                   class="activity-item dashboard-link">
+
+                    <div class="activity-icon book">
+                        <i class="bi bi-book-fill"></i>
+                    </div>
+
+                    <div class="activity-content">
+
+                        <strong>
+                            New book added
+                        </strong>
+
+                        <span>
+                            View books in the library.
+                        </span>
+
+                    </div>
+
+                    <small>
+                        <i class="bi bi-chevron-right"></i>
+                    </small>
+
+                </a>
+
+
+                <a href="/Admin/Member/Index"
+                   class="activity-item dashboard-link">
+
+                    <div class="activity-icon member">
+                        <i class="bi bi-person-plus-fill"></i>
+                    </div>
+
+                    <div class="activity-content">
+
+                        <strong>
+                            Members
+                        </strong>
+
+                        <span>
+                            View registered library members.
+                        </span>
+
+                    </div>
+
+                    <small>
+                        <i class="bi bi-chevron-right"></i>
+                    </small>
+
+                </a>
+
+
+                <a href="/Admin/Issue/Index"
+                   class="activity-item dashboard-link">
+
+                    <div class="activity-icon issue">
+                        <i class="bi bi-journal-check"></i>
+                    </div>
+
+                    <div class="activity-content">
+
+                        <strong>
+                            Book issued
+                        </strong>
+
+                        <span>
+                            View currently issued books.
+                        </span>
+
+                    </div>
+
+                    <small>
+                        <i class="bi bi-chevron-right"></i>
+                    </small>
+
+                </a>
+
+
+                <a href="/Admin/Issue/ReturnList"
+                   class="activity-item dashboard-link">
+
+                    <div class="activity-icon return">
+                        <i class="bi bi-arrow-return-left"></i>
+                    </div>
+
+                    <div class="activity-content">
+
+                        <strong>
+                            Book returned
+                        </strong>
+
+                        <span>
+                            View returned book records.
+                        </span>
+
+                    </div>
+
+                    <small>
+                        <i class="bi bi-chevron-right"></i>
+                    </small>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ============================= -->
+    <!-- QUICK ACTIONS -->
+    <!-- ============================= -->
+
+    <div class="dashboard-card quick-actions-card">
+
+        <div class="card-header">
+
+            <div>
+
+                <h4>
+                    Quick Actions
+                </h4>
+
+                <p>
+                    Frequently used library actions
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="quick-actions">
+
+
+            <!-- ADD BOOK -->
+
+            <a href="/Admin/Book/Create"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-plus-lg"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Add Book
+                    </strong>
+
+                    <span>
+                        Add a new book
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+
+            <!-- ADD AUTHOR -->
+
+            <a href="/Admin/Author/Create"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Add Author
+                    </strong>
+
+                    <span>
+                        Add a new author
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+
+            <!-- ADD CATEGORY -->
+
+            <a href="/Admin/Category/Create"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-grid-3x3-gap"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Add Category
+                    </strong>
+
+                    <span>
+                        Create a category
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+
+            <!-- ISSUE BOOK -->
+
+            <a href="/Admin/Issue/Index"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-journal-plus"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Issue Book
+                    </strong>
+
+                    <span>
+                        Issue a book to member
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+
+            <!-- REPORTS -->
+
+            <a href="/Admin/Report/Index"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-bar-chart-line"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Reports
+                    </strong>
+
+                    <span>
+                        View library reports
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+
+            <!-- SETTINGS -->
+
+            <a href="/Admin/Settings/Index"
+               class="quick-action dashboard-link">
+
+                <div class="quick-action-icon">
+                    <i class="bi bi-gear"></i>
+                </div>
+
+                <div>
+
+                    <strong>
+                        Settings
+                    </strong>
+
+                    <span>
+                        Manage library settings
+                    </span>
+
+                </div>
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+    <a href="/Admin/Issue/OverdueHistory"
+       class="quick-action dashboard-link">
+
+        
+        <div class="quick-action-icon">
+            <i class="bi bi-clock-history"></i>
+        </div>
+
+        <div>
+            <strong>Overdue History</strong>
+            <span>View overdue books and fine payments</span>
+        </div>
+
+        <i class="bi bi-arrow-right"></i>
+        
+    </a>
+
+</div>
+
+<style>
+
+    .dashboard-link {
+        text-decoration: none;
+        color: inherit;
+        position: relative;
+        z-index: 10;
+        pointer-events: auto;
+        cursor: pointer;
+    }
+
+        .dashboard-link:hover {
+            text-decoration: none;
+        }
+
+    a.stat-card.dashboard-link {
+        display: block;
+    }
+
+    .activity-item.dashboard-link {
+        display: flex;
+    }
+
+    .quick-action.dashboard-link {
+        display: flex;
+    }
+
+</style>

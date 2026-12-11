@@ -1,0 +1,863 @@
+﻿@model SmartLibrary.Models.Issue
+
+@{
+    ViewData["Title"] = "Book Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var issue = Model;
+    var book = Model.Book;
+    var borrower = Model.LibraryUser;
+
+    var isAvailable = book != null && book.AvailableCopies > 0;
+    var totalCopies = book?.TotalCopies ?? 0;
+    var availableCopies = book?.AvailableCopies ?? 0;
+}
+
+<div class="container py-5">
+
+    <!-- =========================
+         SUCCESS MESSAGE
+    ========================== -->
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4">
+
+            <i class="bi bi-check-circle-fill me-2"></i>
+
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- =========================
+         ERROR MESSAGE
+    ========================== -->
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4">
+
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- =========================
+         BACK BUTTON
+    ========================== -->
+
+    <div class="mb-4">
+
+        <a asp-controller="Library"
+           asp-action="Issued"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-arrow-left me-1"></i>
+
+            Back to Issued
+
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         MAIN BOOK DETAILS CARD
+    ========================== -->
+
+    <div class="card border-0 shadow-sm book-details-card">
+
+        <div class="card-body p-4 p-md-5">
+
+            <div class="row g-5">
+
+
+                <!-- =========================
+                     BOOK COVER
+                ========================== -->
+
+                <div class="col-lg-4 col-md-5">
+
+                    <div class="text-center">
+
+                        @if (book != null &&
+                             !string.IsNullOrWhiteSpace(book.CoverImage))
+                        {
+                            <img src="@book.CoverImage"
+                                 alt="@book.Title"
+                                 class="book-cover" />
+                        }
+                        else
+                        {
+                            <div class="book-cover-placeholder">
+
+                                <i class="bi bi-book"></i>
+
+                                <span>
+                                    No Cover Available
+                                </span>
+
+                            </div>
+                        }
+
+
+                        <!-- Availability -->
+
+                        <div class="mt-4">
+
+                            @if (isAvailable)
+                            {
+                                <span class="badge bg-success availability-badge">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+
+                                    Available
+
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger availability-badge">
+
+                                    <i class="bi bi-x-circle me-1"></i>
+
+                                    Currently Unavailable
+
+                                </span>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =========================
+                     BOOK INFORMATION
+                ========================== -->
+
+                <div class="col-lg-8 col-md-7">
+
+
+                    <!-- Category -->
+
+                    @if (book?.Category != null)
+                    {
+                        <span class="category-badge">
+
+                            <i class="bi bi-tag me-1"></i>
+
+                            @book.Category.CategoryName
+
+                        </span>
+                    }
+
+
+                    <!-- Title -->
+
+                    <h1 class="book-title mt-3 mb-2">
+
+                        @(book?.Title ?? "Unknown Book")
+
+                    </h1>
+
+
+                    <!-- Author -->
+
+                    @if (book?.Author != null)
+                    {
+                        <p class="author-name">
+
+                            <i class="bi bi-person me-2"></i>
+
+                            @book.Author.Name
+
+                        </p>
+                    }
+
+
+                    <hr class="my-4" />
+
+
+                    <!-- =========================
+                         BOOK INFORMATION GRID
+                    ========================== -->
+
+                    <h5 class="fw-bold mb-3">
+
+                        <i class="bi bi-info-circle me-2"></i>
+
+                        Book Information
+
+                    </h5>
+
+
+                    <div class="row g-3">
+
+
+                        <!-- ISBN -->
+
+                        @if (!string.IsNullOrWhiteSpace(book?.ISBN))
+                        {
+                            <div class="col-md-6">
+
+                                <div class="info-box">
+
+                                    <small>
+
+                                        <i class="bi bi-upc-scan me-1"></i>
+
+                                        ISBN
+
+                                    </small>
+
+                                    <strong>
+                                        @book.ISBN
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Publisher -->
+
+                        @if (!string.IsNullOrWhiteSpace(book?.Publisher))
+                        {
+                            <div class="col-md-6">
+
+                                <div class="info-box">
+
+                                    <small>
+
+                                        <i class="bi bi-building me-1"></i>
+
+                                        Publisher
+
+                                    </small>
+
+                                    <strong>
+                                        @book.Publisher
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Publication Year -->
+
+                        @if ((book?.PublicationYear ?? 0) > 0)
+                        {
+                            <div class="col-md-6">
+
+                                <div class="info-box">
+
+                                    <small>
+
+                                        <i class="bi bi-calendar3 me-1"></i>
+
+                                        Publication Year
+
+                                    </small>
+
+                                    <strong>
+                                        @book.PublicationYear
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Language -->
+
+                        @if (!string.IsNullOrWhiteSpace(book?.Language))
+                        {
+                            <div class="col-md-6">
+
+                                <div class="info-box">
+
+                                    <small>
+
+                                        <i class="bi bi-translate me-1"></i>
+
+                                        Language
+
+                                    </small>
+
+                                    <strong>
+                                        @book.Language
+                                    </strong>
+
+                                </div>
+
+                            </div>
+                        }
+
+
+                        <!-- Total Copies -->
+
+                        <div class="col-md-6">
+
+                            <div class="info-box">
+
+                                <small>
+
+                                    <i class="bi bi-bookshelf me-1"></i>
+
+                                    Total Copies
+
+                                </small>
+
+                                <strong>
+                                    @totalCopies
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Available Copies -->
+
+                        <div class="col-md-6">
+
+                            <div class="info-box">
+
+                                <small>
+
+                                    <i class="bi bi-book me-1"></i>
+
+                                    Available Copies
+
+                                </small>
+
+                                <strong class="@(isAvailable ? "text-success" : "text-danger")">
+
+                                    @availableCopies
+
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- =========================
+                         DESCRIPTION
+                    ========================== -->
+
+                    @if (!string.IsNullOrWhiteSpace(book?.Description))
+                    {
+                        <hr class="my-4" />
+
+                        <h5 class="fw-bold mb-3">
+
+                            <i class="bi bi-card-text me-2"></i>
+
+                            Description
+
+                        </h5>
+
+                        <p class="description-text">
+
+                            @book.Description
+
+                        </p>
+                    }
+
+
+                    <!-- =========================
+                         BORROW SECTION
+                    ========================== -->
+
+                    <div class="action-section mt-4 pt-4 border-top">
+
+                        @if (isAvailable)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a asp-controller="Library"
+                                   asp-action="Borrow"
+                                   asp-route-id="@Model.BookId"
+                                   class="btn btn-primary borrow-btn">
+
+                                    <i class="bi bi-book-half me-2"></i>
+
+                                    Borrow This Book
+
+                                </a>
+
+
+                             <a asp-controller="Book" asp-action="Index" class="btn btn-outline-secondary"> <i class="bi bi-arrow-left me-1"></i> Back to Books </a>
+
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="unavailable-box">
+
+                                <div>
+
+                                    <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+                                    <strong>
+                                        This book is currently unavailable.
+                                    </strong>
+
+                                </div>
+
+                                <p class="mb-0 mt-2">
+
+                                    Please check again later when a copy
+                                    becomes available.
+
+                                </p>
+
+                            </div>
+
+
+                            <div class="mt-3">
+
+                               <a asp-controller="Book" asp-action="Index"> Browse Other Books </a>
+
+                            </div>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         EXTRA BOOK SUMMARY
+    ========================== -->
+
+    <div class="row g-4 mt-2">
+
+
+        <!-- Available Copies -->
+
+        <div class="col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-book"></i>
+
+                </div>
+
+                <div>
+
+                    <small>
+                        Available Copies
+                    </small>
+
+                    <h4>
+                        @availableCopies
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Total Copies -->
+
+        <div class="col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-stack"></i>
+
+                </div>
+
+                <div>
+
+                    <small>
+                        Total Copies
+                    </small>
+
+                    <h4>
+                        @totalCopies
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Language -->
+
+        <div class="col-md-4">
+
+            <div class="summary-card">
+
+                <div class="summary-icon">
+
+                    <i class="bi bi-translate"></i>
+
+                </div>
+
+                <div>
+
+                    <small>
+                        Language
+                    </small>
+
+                    <h4 class="language-value">
+
+                        @(string.IsNullOrWhiteSpace(book?.Language)
+                            ? "Not specified"
+                            : book.Language)
+
+                    </h4>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    /* =========================================
+       Main Card
+    ========================================= */
+
+    .book-details-card {
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+
+    /* =========================================
+       Book Cover
+    ========================================= */
+
+    .book-cover {
+        width: 280px;
+        height: 390px;
+        object-fit: cover;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, .15);
+    }
+
+
+    .book-cover-placeholder {
+        width: 280px;
+        height: 390px;
+        margin: auto;
+        border-radius: 16px;
+        background: #f1f3f5;
+        color: #adb5bd;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 10px;
+    }
+
+
+    .book-cover-placeholder i {
+        font-size: 80px;
+    }
+
+
+    .book-cover-placeholder span {
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+
+    /* =========================================
+       Category
+    ========================================= */
+
+    .category-badge {
+        display: inline-block;
+        background: #eef2ff;
+        color: #4f46e5;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+
+    /* =========================================
+       Title
+    ========================================= */
+
+    .book-title {
+        font-size: 36px;
+        line-height: 1.2;
+        font-weight: 700;
+        color: #212529;
+    }
+
+
+    .author-name {
+        color: #6c757d;
+        font-size: 18px;
+        margin-bottom: 0;
+    }
+
+
+    /* =========================================
+       Availability
+    ========================================= */
+
+    .availability-badge {
+        padding: 10px 17px;
+        border-radius: 20px;
+        font-size: 14px;
+    }
+
+
+    /* =========================================
+       Information Boxes
+    ========================================= */
+
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 15px 17px;
+        height: 100%;
+        border: 1px solid #f0f0f0;
+    }
+
+
+    .info-box small {
+        display: block;
+        color: #6c757d;
+        margin-bottom: 6px;
+        font-size: 13px;
+    }
+
+
+    .info-box strong {
+        display: block;
+        color: #212529;
+        font-size: 15px;
+        word-break: break-word;
+    }
+
+
+    /* =========================================
+       Description
+    ========================================= */
+
+    .description-text {
+        color: #6c757d;
+        line-height: 1.8;
+        font-size: 15px;
+        margin-bottom: 0;
+    }
+
+
+    /* =========================================
+       Buttons
+    ========================================= */
+
+    .btn {
+        border-radius: 10px;
+    }
+
+
+    .borrow-btn {
+        padding: 11px 22px;
+        font-weight: 600;
+    }
+
+
+    /* =========================================
+       Unavailable Box
+    ========================================= */
+
+    .unavailable-box {
+        background: #fff5f5;
+        border: 1px solid #f5c2c7;
+        color: #842029;
+        border-radius: 12px;
+        padding: 16px 18px;
+    }
+
+
+    .unavailable-box p {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+
+    /* =========================================
+       Summary Cards
+    ========================================= */
+
+    .summary-card {
+        background: #ffffff;
+        border-radius: 15px;
+        padding: 20px;
+
+        display: flex;
+        align-items: center;
+
+        gap: 15px;
+
+        box-shadow: 0 5px 20px rgba(0, 0, 0, .07);
+
+        height: 100%;
+    }
+
+
+    .summary-icon {
+        width: 48px;
+        height: 48px;
+
+        border-radius: 12px;
+
+        background: #eef2ff;
+        color: #4f46e5;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        font-size: 21px;
+
+        flex-shrink: 0;
+    }
+
+
+    .summary-card small {
+        color: #6c757d;
+        display: block;
+        margin-bottom: 3px;
+    }
+
+
+    .summary-card h4 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+
+    .language-value {
+        font-size: 17px !important;
+    }
+
+
+    /* =========================================
+       Mobile
+    ========================================= */
+
+    @@media (max-width: 767px) {
+
+        .container {
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+
+
+        .book-cover,
+        .book-cover-placeholder {
+            width: 210px;
+            height: 295px;
+        }
+
+
+        .book-cover-placeholder i {
+            font-size: 65px;
+        }
+
+
+        .book-title {
+            font-size: 28px;
+        }
+
+
+        .author-name {
+            font-size: 16px;
+        }
+
+
+        .summary-card {
+            padding: 16px;
+        }
+
+
+        .action-section .btn {
+            width: 100%;
+        }
+
+    }
+
+
+    /* =========================================
+       Small Mobile
+    ========================================= */
+
+    @@media (max-width: 480px) {
+
+        .book-cover,
+        .book-cover-placeholder {
+            width: 180px;
+            height: 255px;
+        }
+
+
+        .book-title {
+            font-size: 24px;
+        }
+
+
+        .card-body {
+            padding: 25px !important;
+        }
+
+    }
+
+</style>

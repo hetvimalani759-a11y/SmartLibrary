@@ -1,0 +1,277 @@
+﻿@{
+    Layout = null;
+    ViewData["Title"] = "Delivery Person Login";
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    
+    <title>Delivery Person Login - SmartLibrary</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+    <style>
+            .login-submit:disabled {
+                cursor: not-allowed;
+                opacity: 0.55;
+            }
+
+            .login-submit:not(:disabled) {
+                cursor: pointer;
+                opacity: 1;
+            }
+    </style>
+    ```
+
+</head>
+
+<body class="admin-body">
+
+    ```
+    <div class="container-fluid py-5">
+
+        <div class="d-flex justify-content-center align-items-center"
+             style="min-height:70vh;">
+
+            <div class="card shadow-sm"
+                 style="max-width:920px; width:100%; border-radius:16px; overflow:hidden;">
+
+                <div class="row g-0">
+
+                    <!-- LEFT SIDE -->
+                    <div class="col-md-6 d-none d-md-flex align-items-center"
+                         style="background:linear-gradient(135deg,#f0f6ff,#eef4ff); padding:40px;">
+
+                        <div style="width:100%; padding:10px;">
+
+                            <div class="logo" style="margin-bottom:18px;">
+                                <i class="bi bi-book-half"></i>
+                                <span>SmartLibrary</span>
+                            </div>
+
+                            <h3 style="color:#172554; margin-bottom:12px;">
+                                Welcome, Delivery Partner
+                            </h3>
+
+                            <p class="text-muted" style="line-height:1.6;">
+                                Sign in to manage your assigned book deliveries,
+                                view delivery addresses and update delivery status
+                                securely from your personal dashboard.
+                            </p>
+
+                            <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-box-seam me-1"></i>
+                                    My Deliveries
+                                </span>
+
+                                <span class="badge bg-success">
+                                    <i class="bi bi-geo-alt me-1"></i>
+                                    Delivery Address
+                                </span>
+
+                                <span class="badge bg-warning text-dark">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Update Status
+                                </span>
+
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- RIGHT SIDE -->
+                    <div class="col-md-6 p-4">
+
+                        <div class="p-3" style="max-width:420px; margin:0 auto;">
+
+                            <h4 class="mb-2">Delivery Partner Sign In</h4>
+
+                            <p class="text-muted mb-4">
+                                Sign in with the email and password provided by your administrator.
+                            </p>
+
+                            <!-- SUCCESS MESSAGE -->
+                            @if (TempData["Success"] != null)
+                            {
+                                <div class="alert alert-success" role="alert">
+                                    @TempData["Success"]
+                                </div>
+                            }
+
+                            <!-- ERROR MESSAGE -->
+                            @if (TempData["Error"] != null)
+                            {
+                                <div class="alert alert-danger" role="alert">
+                                    @TempData["Error"]
+                                </div>
+                            }
+
+                            @if (ViewBag.Error != null)
+                            {
+                                <div class="alert alert-danger" role="alert">
+                                    @ViewBag.Error
+                                </div>
+                            }
+
+                            <!-- LOGIN FORM -->
+                            <form asp-area="Delivery"
+                                  asp-controller="Account"
+                                  asp-action="Login"
+                                  method="post"
+                                  id="loginForm">
+
+                                @Html.AntiForgeryToken()
+
+                                <!-- EMAIL -->
+                                <div class="mb-3">
+
+                                    <label for="email" class="form-label">
+                                        Email Address
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+
+                                        <input type="email"
+                                               id="email"
+                                               name="email"
+                                               class="form-control border-start-0"
+                                               placeholder="name@domain.com"
+                                               autocomplete="username"
+                                               required />
+
+                                    </div>
+                                </div>
+
+                                <!-- PASSWORD -->
+                                <div class="mb-3">
+
+                                    <label for="passwordInput" class="form-label">
+                                        Password
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-lock"></i>
+                                        </span>
+
+                                        <input type="password"
+                                               id="passwordInput"
+                                               name="password"
+                                               class="form-control border-start-0"
+                                               placeholder="Enter your password"
+                                               autocomplete="current-password"
+                                               required />
+
+                                        <button type="button"
+                                                id="togglePwd"
+                                                class="btn btn-outline-secondary"
+                                                aria-label="Show password">
+
+                                            <i id="pwdIcon" class="bi bi-eye"></i>
+
+                                        </button>
+
+                                    </div>
+                                </div>
+
+                                <!-- LOGIN BUTTON -->
+                                <div class="d-grid mt-4">
+
+                                    <button type="submit"
+                                            id="loginButton"
+                                            class="btn btn-primary btn-lg login-submit"
+                                            disabled>
+
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                                        Sign In
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                            <!-- ADMIN LOGIN LINK -->
+                            <div class="text-center mt-4 small text-muted">
+                                Administrator?
+                                <a href="/Admin/Account/Login">
+                                    Admin Login
+                                </a>
+                            </div>
+
+                            <div class="text-center mt-2 small text-muted">
+                                SmartLibrary Delivery Portal
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PASSWORD SHOW / HIDE AND FORM VALIDATION -->
+    <script>
+            const passwordInput = document.getElementById("passwordInput");
+            const togglePwd = document.getElementById("togglePwd");
+            const pwdIcon = document.getElementById("pwdIcon");
+
+            const emailInput = document.getElementById("email");
+            const loginButton = document.getElementById("loginButton");
+            const loginForm = document.getElementById("loginForm");
+
+            if (passwordInput && togglePwd && pwdIcon) {
+                togglePwd.addEventListener("click", function() {
+                    if (passwordInput.type === "password") {
+                        passwordInput.type = "text";
+                        pwdIcon.className = "bi bi-eye-slash";
+                        togglePwd.setAttribute("aria-label", "Hide password");
+                    } else {
+                        passwordInput.type = "password";
+                        pwdIcon.className = "bi bi-eye";
+                        togglePwd.setAttribute("aria-label", "Show password");
+                    }
+                });
+            }
+
+            function updateLoginButton() {
+                const emailEntered = emailInput.value.trim().length > 0;
+                const passwordEntered = passwordInput.value.length > 0;
+
+                loginButton.disabled = !(emailEntered && passwordEntered);
+            }
+
+            emailInput.addEventListener("input", updateLoginButton);
+            passwordInput.addEventListener("input", updateLoginButton);
+
+            loginForm.addEventListener("submit", function() {
+                loginButton.disabled = true;
+                loginButton.innerHTML =
+                    '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Signing In...';
+            });
+
+            updateLoginButton();
+    </script>
+   
+</body>
+</html>

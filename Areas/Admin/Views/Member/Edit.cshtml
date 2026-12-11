@@ -1,0 +1,169 @@
+
+@model SmartLibrary.Models.LibraryUser
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Edit Member";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square me-2"></i>
+                Edit Member
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update member information and account status
+            </p>
+        </div>
+
+        <a href="/Admin/Member/Index"
+           class="btn btn-secondary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Members
+
+        </a>
+
+    </div>
+
+    <!-- EDIT MEMBER CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <form action="/Admin/Member/Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <!-- MEMBER ID -->
+                <input type="hidden"
+                       id="Id"
+                       name="Id"
+                       value="@Model.Id" />
+
+                <!-- VALIDATION ERRORS -->
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+                <!-- FULL NAME -->
+                <div class="mb-3">
+                    <label for="FullName" class="form-label">
+                        Full Name
+                    </label>
+
+                    <input type="text"
+                           id="FullName"
+                           name="FullName"
+                           class="form-control"
+                           value="@Model.FullName" />
+
+                    <span asp-validation-for="FullName"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- USERNAME -->
+                <div class="mb-3">
+                    <label for="Username" class="form-label">
+                        Username
+                    </label>
+
+                    <input type="text"
+                           id="Username"
+                           name="Username"
+                           class="form-control"
+                           value="@Model.Username" />
+
+                    <span asp-validation-for="Username"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- EMAIL -->
+                <div class="mb-3">
+                    <label for="Email" class="form-label">
+                        Email
+                    </label>
+
+                    <input type="email"
+                           id="Email"
+                           name="Email"
+                           class="form-control"
+                           value="@Model.Email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- PHONE -->
+                <div class="mb-3">
+                    <label for="Phone" class="form-label">
+                        Phone
+                    </label>
+
+                    <input type="text"
+                           id="Phone"
+                           name="Phone"
+                           class="form-control"
+                           value="@Model.Phone" />
+
+                    <span asp-validation-for="Phone"
+                          class="text-danger"></span>
+                </div>
+
+                <!-- ACTIVE STATUS -->
+                <div class="form-check mb-4">
+
+                    <input type="checkbox"
+                           id="IsActive"
+                           name="IsActive"
+                           value="true"
+                           class="form-check-input"
+                           checked="@Model.IsActive" />
+
+                    <input type="hidden"
+                           name="IsActive"
+                           value="false" />
+
+                    <label for="IsActive"
+                           class="form-check-label">
+                        Active Member
+                    </label>
+
+                </div>
+
+                <!-- BUTTONS -->
+                <button type="submit"
+                        class="btn btn-primary"
+                        style="position:relative; z-index:99999; cursor:pointer;">
+
+                    <i class="bi bi-save me-1"></i>
+                    Save Changes
+
+                </button>
+
+                <a href="/Admin/Member/Index"
+                   class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

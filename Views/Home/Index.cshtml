@@ -1,0 +1,1756 @@
+﻿@{
+    ViewData["Title"] = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var savedBookIds = ViewBag.SavedBookIds as List<int>
+                       ?? new List<int>();
+}
+
+<!-- ========================================================= -->
+<!-- HERO SECTION -->
+<!-- ========================================================= -->
+
+<section class="hero">
+
+    <div class="container">
+
+        <div class="hero-wrapper">
+
+            <!-- LEFT CONTENT -->
+
+            <div class="hero-content">
+
+                <span class="hero-badge">
+                    <i class="bi bi-stars"></i>
+                    Welcome to SmartLibrary
+                </span>
+
+                <h1>
+                    Your Gateway to
+                    <span>Knowledge</span>
+                </h1>
+
+                <p>
+                    Discover, explore and borrow books easily.
+                    SmartLibrary makes reading simple, organized
+                    and accessible for everyone.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <a asp-controller="Book"
+                       asp-action="Index"
+                       class="primary-btn">
+
+                        Explore Books
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    <a asp-controller="Categories"
+                       asp-action="Index"
+                       class="secondary-btn">
+
+                        Browse Categories
+
+                        <i class="bi bi-grid"></i>
+
+                    </a>
+
+                </div>
+
+                <!-- HERO STATS -->
+
+                <div class="hero-stats">
+
+                    <div class="hero-stat">
+
+                        <strong>
+                            @(ViewBag.TotalBooks ?? 0)+
+                        </strong>
+
+                        <span>
+                            Books
+                        </span>
+
+                    </div>
+
+                    <div class="hero-stat">
+
+                        <strong>
+                            @(ViewBag.TotalAuthors ?? 0)+
+                        </strong>
+
+                        <span>
+                            Authors
+                        </span>
+
+                    </div>
+
+                    <div class="hero-stat">
+
+                        <strong>
+                            @(ViewBag.TotalCategories ?? 0)+
+                        </strong>
+
+                        <span>
+                            Categories
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- RIGHT VISUAL -->
+
+            <div class="hero-visual">
+
+                <div class="floating-card card-one">
+
+                    <i class="bi bi-book-half"></i>
+
+                    <div>
+                        <strong>@ViewBag.TotalBooks</strong>
+                        <small>Books Available</small>
+                    </div>
+
+                </div>
+
+
+                <div class="hero-book-cover">
+
+                    <div class="hero-book-spine"></div>
+
+                    <i class="bi bi-book-half"></i>
+
+                    <span>SMART</span>
+
+                    <strong>LIBRARY</strong>
+
+                    <small>
+                        Discover • Read • Learn
+                    </small>
+
+                </div>
+
+
+                <div class="floating-card card-two">
+
+                    <div class="rating-icon">
+                        ⭐
+                    </div>
+
+                    <div>
+                        <strong>4.9/5</strong>
+                        <small>Reader Rating</small>
+                    </div>
+
+                </div>
+
+
+                <div class="floating-dot dot-one"></div>
+                <div class="floating-dot dot-two"></div>
+                <div class="floating-dot dot-three"></div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- FEATURES SECTION -->
+<!-- ========================================================= -->
+
+<section class="features-section">
+
+    <div class="container">
+
+        <div class="feature-grid">
+
+            <!-- FEATURE 1 -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="bi bi-search"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>
+                        Easy Discovery
+                    </h3>
+
+                    <p>
+                        Search books by title, author,
+                        category or publisher.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURE 2 -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="bi bi-bookmark-heart"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>
+                        Save Books
+                    </h3>
+
+                    <p>
+                        Save interesting books and
+                        access them whenever you want.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- FEATURE 3 -->
+
+            <div class="feature-card">
+
+                <div class="feature-icon">
+
+                    <i class="bi bi-clock-history"></i>
+
+                </div>
+
+                <div>
+
+                    <h3>
+                        Track Borrowing
+                    </h3>
+
+                    <p>
+                        Keep track of issued books,
+                        due dates and borrowing history.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- CATEGORY SECTION -->
+<!-- ========================================================= -->
+
+<section class="categories-section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    Explore
+                </span>
+
+                <h2>
+                    Browse Categories
+                </h2>
+
+                <p>
+                    Find books based on your interests.
+                </p>
+
+            </div>
+
+
+            <a asp-controller="Categories"
+               asp-action="Index"
+               class="section-link">s
+
+                View All Categories
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+
+        <div class="category-grid">
+
+            @if (ViewBag.Categories != null)
+            {
+                var categoryColors = new[]
+                {
+                    "category-blue",
+                    "category-purple",
+                    "category-green",
+                    "category-orange",
+                    "category-pink",
+                    "category-cyan"
+                };
+
+                var categoryIcons = new[]
+                {
+                    "bi-book",
+                    "bi-laptop",
+                    "bi-lightbulb",
+                    "bi-code-slash",
+                    "bi-palette",
+                    "bi-graph-up"
+                };
+
+                int categoryIndex = 0;
+
+                foreach (var category in ViewBag.Categories)
+                {
+                    string categoryColor =
+                        categoryColors[
+                            categoryIndex % categoryColors.Length
+                        ];
+
+                    string categoryIcon =
+                        categoryIcons[
+                            categoryIndex % categoryIcons.Length
+                        ];
+
+                    int bookCount = 0;
+
+                    if (ViewBag.CategoryBookCounts != null &&
+                        ViewBag.CategoryBookCounts.ContainsKey(category.CategoryId))
+                    {
+                        bookCount =
+                            ViewBag.CategoryBookCounts[category.CategoryId];
+                    }
+
+                    <a asp-controller="Book"
+                       asp-action="Index"
+                       asp-route-categoryId="@category.CategoryId"
+                       class="category-card @categoryColor">
+
+                        <div class="category-icon">
+
+                            <i class="bi @categoryIcon"></i>
+
+                        </div>
+
+                        <div class="category-content">
+
+                            <h3>
+                                @category.CategoryName
+                            </h3>
+
+                            <p>
+                                @(category.Description ?? "Explore books in this category.")
+                            </p>
+
+                            <span>
+                                @bookCount Books
+                            </span>
+
+                        </div>
+
+                        <i class="bi bi-arrow-up-right category-arrow"></i>
+
+                    </a>
+
+                    categoryIndex++;
+                }
+            }
+            else
+            {
+                <div class="empty-message">
+
+                    <p>
+                        No categories available.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- POPULAR BOOKS -->
+<!-- ========================================================= -->
+
+<section class="popular-books"
+         id="popular-books">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    Most Loved
+                </span>
+
+                <h2>
+                    Popular Books
+                </h2>
+
+                <p>
+                    Discover some of the latest books available
+                    in SmartLibrary.
+                </p>
+
+            </div>
+
+
+            <a asp-controller="Book"
+               asp-action="Index"
+               class="section-link">
+
+                View All Books
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+        </div>
+
+
+        <div class="book-grid">
+
+            @if (ViewBag.PopularBooks != null &&
+                 ViewBag.PopularBooks.Count > 0)
+            {
+                var bookColors = new[]
+                {
+                    "blue-book",
+                    "purple-book",
+                    "green-book",
+                    "orange-book"
+                };
+
+                int bookIndex = 0;
+
+                foreach (var book in ViewBag.PopularBooks)
+                {
+                    string bookColor =
+                        bookColors[
+                            bookIndex % bookColors.Length
+                        ];
+
+                    <div class="book-card">
+
+                        <!-- BOOK IMAGE -->
+
+                        <div class="book-image @bookColor">
+
+                            <span class="book-tag">
+                                Popular
+                            </span>
+
+
+                            @if (!string.IsNullOrEmpty(book.CoverImage))
+                            {
+                                <img src="@book.CoverImage"
+                                     alt="@book.Title"
+                                     class="book-cover-image" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-book-half"></i>
+                            }
+
+                        </div>
+
+
+                        <!-- BOOK INFORMATION -->
+
+                        <div class="book-info">
+
+                            <div class="rating">
+
+                                <span>
+                                    ⭐
+                                </span>
+
+
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <span>
+                                        Available
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>
+                                        Unavailable
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <h3>
+                                @book.Title
+                            </h3>
+
+
+                            <p>
+                                @(book.Author?.Name ?? "Unknown Author")
+                            </p>
+
+
+                            <div class="book-bottom">
+
+                                <span>
+                                    @(book.Category?.CategoryName ?? "General")
+                                </span>
+
+
+                                <!-- SAVED BOOK -->
+
+                                @if (savedBookIds.Contains(book.BookId))
+                                {
+                                    <form asp-controller="Book"
+                                          asp-action="Unsave"
+                                          method="post"
+                                          style="display:inline;">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="bookId"
+                                               value="@book.BookId" />
+
+                                        <button type="submit"
+                                                class="save-book-btn saved"
+                                                title="Remove from saved books">
+
+                                            <i class="bi bi-bookmark-fill"></i>
+
+                                        </button>
+
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form asp-controller="Book"
+                                          asp-action="Save"
+                                          method="post"
+                                          style="display:inline;">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="bookId"
+                                               value="@book.BookId" />
+
+                                        <button type="submit"
+                                                class="save-book-btn"
+                                                title="Save book">
+
+                                            <i class="bi bi-bookmark"></i>
+
+                                        </button>
+
+                                    </form>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    bookIndex++;
+                }
+            }
+            else
+            {
+                <div class="empty-message">
+
+                    <i class="bi bi-book"
+                       style="font-size:40px;">
+                    </i>
+
+                    <h3>
+                        No Books Available
+                    </h3>
+
+                    <p>
+                        There are currently no books available
+                        in the library.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- LIBRARY BENEFITS -->
+<!-- ========================================================= -->
+
+<section class="benefits-section">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <div>
+
+                <span class="section-label">
+                    Why SmartLibrary?
+                </span>
+
+                <h2>
+                    Everything You Need in One Place
+                </h2>
+
+                <p>
+                    SmartLibrary makes managing and discovering
+                    books simple and convenient.
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <div class="benefits-grid">
+
+            <!-- BENEFIT 1 -->
+
+            <div class="benefit-card">
+
+                <div class="benefit-number">
+                    01
+                </div>
+
+                <i class="bi bi-search"></i>
+
+                <h3>
+                    Search Easily
+                </h3>
+
+                <p>
+                    Quickly find the right book using
+                    our powerful search and filtering system.
+                </p>
+
+            </div>
+
+
+            <!-- BENEFIT 2 -->
+
+            <div class="benefit-card">
+
+                <div class="benefit-number">
+                    02
+                </div>
+
+                <i class="bi bi-bookmark-heart"></i>
+
+                <h3>
+                    Save Favorites
+                </h3>
+
+                <p>
+                    Bookmark books you want to read
+                    later and access them from My Library.
+                </p>
+
+            </div>
+
+
+            <!-- BENEFIT 3 -->
+
+            <div class="benefit-card">
+
+                <div class="benefit-number">
+                    03
+                </div>
+
+                <i class="bi bi-calendar-check"></i>
+
+                <h3>
+                    Manage Due Dates
+                </h3>
+
+                <p>
+                    Keep track of your issued books
+                    and return dates.
+                </p>
+
+            </div>
+
+
+            <!-- BENEFIT 4 -->
+
+            <div class="benefit-card">
+
+                <div class="benefit-number">
+                    04
+                </div>
+
+                <i class="bi bi-person-check"></i>
+
+                <h3>
+                    Personal Library
+                </h3>
+
+                <p>
+                    Manage your saved books,
+                    issued books and borrowing history.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- TRENDING / QUICK ACCESS -->
+<!-- ========================================================= -->
+
+<section class="trending-section">
+
+    <div class="container">
+
+        <div class="trending-wrapper">
+
+            <div class="trending-content">
+
+                <span class="section-label">
+                    Start Reading
+                </span>
+
+                <h2>
+                    Find Your Next Favorite Book
+                </h2>
+
+                <p>
+                    Explore our collection and discover
+                    books that match your interests.
+                </p>
+
+                <a asp-controller="Book"
+                   asp-action="Index"
+                   class="primary-btn">
+
+                    Explore Library
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+            <div class="trending-icons">
+
+                <div class="trending-icon icon-one">
+                    <i class="bi bi-book"></i>
+                </div>
+
+                <div class="trending-icon icon-two">
+                    <i class="bi bi-lightbulb"></i>
+                </div>
+
+                <div class="trending-icon icon-three">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div class="trending-icon icon-four">
+                    <i class="bi bi-stars"></i>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- CALL TO ACTION -->
+<!-- ========================================================= -->
+
+<section class="cta-section">
+
+    <div class="container">
+
+        <div class="cta-wrapper">
+
+            <div class="cta-content">
+
+                <span class="section-label">
+                    SmartLibrary
+                </span>
+
+                <h2>
+                    Ready to Explore?
+                </h2>
+
+                <p>
+                    Start exploring our collection of books
+                    and build your personal reading library.
+                </p>
+
+            </div>
+
+
+            <div class="cta-buttons">
+
+                <a asp-controller="Book"
+                   asp-action="Index"
+                   class="primary-btn">
+
+                    Browse Books
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="secondary-btn">
+
+                    Create Account
+
+                    <i class="bi bi-person-plus"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ========================================================= -->
+<!-- HOME PAGE CSS -->
+<!-- ========================================================= -->
+
+<style>
+
+    /* ========================================================= */
+    /* GENERAL */
+    /* ========================================================= */
+
+    .hero,
+    .features-section,
+    .categories-section,
+    .popular-books,
+    .benefits-section,
+    .trending-section,
+    .cta-section {
+        padding: 80px 0;
+    }
+
+
+    .container {
+        width: 90%;
+        max-width: 1200px;
+        margin: auto;
+    }
+
+
+    /* ========================================================= */
+    /* HERO */
+    /* ========================================================= */
+
+    .hero {
+        background: linear-gradient(135deg, #f5f7ff, #ffffff);
+        overflow: hidden;
+    }
+
+
+    .hero-wrapper {
+        display: grid;
+        grid-template-columns: 1.1fr .9fr;
+        gap: 60px;
+        align-items: center;
+    }
+
+
+    .hero-badge,
+    .section-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .5px;
+        text-transform: uppercase;
+        margin-bottom: 14px;
+    }
+
+
+    .hero-content h1 {
+        font-size: 52px;
+        line-height: 1.1;
+        margin: 0 0 20px;
+    }
+
+
+    .hero-content h1 span {
+        display: block;
+    }
+
+
+    .hero-content > p {
+        max-width: 600px;
+        font-size: 17px;
+        line-height: 1.8;
+        color: #666;
+        margin-bottom: 30px;
+    }
+
+
+    .hero-buttons,
+    .cta-buttons {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+    }
+
+
+    .primary-btn,
+    .secondary-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 13px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: .25s ease;
+    }
+
+
+    .primary-btn {
+        background: #111827;
+        color: white;
+    }
+
+
+    .primary-btn:hover {
+        transform: translateY(-2px);
+        color: white;
+    }
+
+
+    .secondary-btn {
+        border: 1px solid #ddd;
+        color: #222;
+        background: white;
+    }
+
+
+    .secondary-btn:hover {
+        transform: translateY(-2px);
+        color: #222;
+    }
+
+
+    .hero-stats {
+        display: flex;
+        gap: 40px;
+        margin-top: 40px;
+    }
+
+
+    .hero-stat {
+        display: flex;
+        flex-direction: column;
+    }
+
+
+    .hero-stat strong {
+        font-size: 25px;
+    }
+
+
+    .hero-stat span {
+        font-size: 13px;
+        color: #777;
+    }
+
+
+    /* ========================================================= */
+    /* HERO VISUAL */
+    /* ========================================================= */
+
+    .hero-visual {
+        min-height: 380px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+
+    .hero-book-card {
+        width: 280px;
+        min-height: 300px;
+        border-radius: 25px;
+        padding: 30px;
+        background: white;
+        box-shadow: 0 25px 60px rgba(0,0,0,.12);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+    }
+
+
+    .hero-book-icon {
+        width: 110px;
+        height: 140px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 15px;
+        margin-bottom: 25px;
+        font-size: 55px;
+        background: #eef2ff;
+    }
+
+
+    .hero-book-card h3 {
+        margin-bottom: 5px;
+    }
+
+
+    .hero-book-card p {
+        color: #777;
+        margin: 0;
+    }
+
+
+    .hero-floating-card {
+        position: absolute;
+        background: white;
+        padding: 13px 16px;
+        border-radius: 12px;
+        box-shadow: 0 15px 40px rgba(0,0,0,.10);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    .card-one {
+        top: 30px;
+        left: 0;
+    }
+
+
+    .card-two {
+        bottom: 35px;
+        right: 0;
+    }
+
+
+    /* ========================================================= */
+    /* FEATURES */
+    /* ========================================================= */
+
+    .features-section {
+        padding-top: 35px;
+        padding-bottom: 35px;
+    }
+
+
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+
+    .feature-card {
+        display: flex;
+        gap: 15px;
+        padding: 25px;
+        border: 1px solid #eee;
+        border-radius: 15px;
+        background: white;
+    }
+
+
+    .feature-icon {
+        min-width: 50px;
+        width: 50px;
+        height: 50px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f1f3ff;
+        font-size: 22px;
+    }
+
+
+    .feature-card h3 {
+        margin: 0 0 7px;
+        font-size: 17px;
+    }
+
+
+    .feature-card p {
+        margin: 0;
+        font-size: 13px;
+        color: #777;
+        line-height: 1.6;
+    }
+
+
+    /* ========================================================= */
+    /* SECTION HEADING */
+    /* ========================================================= */
+
+    .section-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 30px;
+        margin-bottom: 35px;
+    }
+
+
+    .section-heading h2 {
+        margin: 0 0 8px;
+        font-size: 34px;
+    }
+
+
+    .section-heading p {
+        margin: 0;
+        color: #777;
+    }
+
+
+    .section-link {
+        white-space: nowrap;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+
+    /* ========================================================= */
+    /* CATEGORIES */
+    /* ========================================================= */
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+
+    .category-card {
+        position: relative;
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+        padding: 25px;
+        border-radius: 18px;
+        text-decoration: none;
+        color: inherit;
+        min-height: 160px;
+        transition: .25s ease;
+    }
+
+
+    .category-card:hover {
+        transform: translateY(-5px);
+        color: inherit;
+    }
+
+
+    .category-blue {
+        background: #eef4ff;
+    }
+
+
+    .category-purple {
+        background: #f4efff;
+    }
+
+
+    .category-green {
+        background: #ecfaf2;
+    }
+
+
+    .category-orange {
+        background: #fff4e9;
+    }
+
+
+    .category-pink {
+        background: #fff0f5;
+    }
+
+
+    .category-cyan {
+        background: #ebfaff;
+    }
+
+
+    .category-icon {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: white;
+        font-size: 22px;
+    }
+
+
+    .category-content h3 {
+        margin: 0 0 7px;
+        font-size: 18px;
+    }
+
+
+    .category-content p {
+        margin: 0 0 10px;
+        color: #777;
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+
+    .category-content span {
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+
+    .category-arrow {
+        position: absolute;
+        right: 20px;
+        top: 20px;
+    }
+
+
+    /* ========================================================= */
+    /* BOOK GRID */
+    /* ========================================================= */
+
+    .book-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 22px;
+    }
+
+
+    .book-card {
+        overflow: hidden;
+        border-radius: 16px;
+        border: 1px solid #eee;
+        background: white;
+        transition: .25s ease;
+    }
+
+
+    .book-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,.08);
+    }
+
+
+    .book-image {
+        height: 240px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 55px;
+    }
+
+
+    .blue-book {
+        background: #eaf1ff;
+    }
+
+
+    .purple-book {
+        background: #f1ebff;
+    }
+
+
+    .green-book {
+        background: #e9f8ef;
+    }
+
+
+    .orange-book {
+        background: #fff1e5;
+    }
+
+
+    .book-tag {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        z-index: 2;
+        padding: 6px 9px;
+        border-radius: 20px;
+        background: white;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+
+    .book-cover-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+
+    .book-info {
+        padding: 18px;
+    }
+
+
+    .rating {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        margin-bottom: 10px;
+    }
+
+
+    .book-info h3 {
+        font-size: 17px;
+        margin: 0 0 7px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+
+    .book-info > p {
+        color: #777;
+        font-size: 13px;
+        margin: 0 0 16px;
+    }
+
+
+    .book-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+
+    /* ========================================================= */
+    /* SAVE BOOK BUTTON */
+    /* ========================================================= */
+
+    .save-book-btn {
+        border: none;
+        background: transparent;
+        cursor: pointer;
+        font-size: 20px;
+        padding: 4px;
+        line-height: 1;
+        transition: .2s ease;
+    }
+
+
+    .save-book-btn:hover {
+        transform: scale(1.12);
+    }
+
+
+    .save-book-btn.saved {
+        color: #6c63ff;
+    }
+
+
+    /* ========================================================= */
+    /* BENEFITS */
+    /* ========================================================= */
+
+    .benefits-section {
+        background: #f8f9fc;
+    }
+
+
+    .benefits-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+
+    .benefit-card {
+        position: relative;
+        padding: 28px;
+        background: white;
+        border-radius: 16px;
+        border: 1px solid #eee;
+    }
+
+
+    .benefit-number {
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
+
+
+    .benefit-card > i {
+        font-size: 30px;
+        display: block;
+        margin-bottom: 18px;
+    }
+
+
+    .benefit-card h3 {
+        margin-bottom: 10px;
+    }
+
+
+    .benefit-card p {
+        margin: 0;
+        color: #777;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+
+    /* ========================================================= */
+    /* TRENDING */
+    /* ========================================================= */
+
+    .trending-wrapper {
+        padding: 55px;
+        border-radius: 25px;
+        background: #f1f4ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 40px;
+        overflow: hidden;
+    }
+
+
+    .trending-content {
+        max-width: 600px;
+    }
+
+
+    .trending-content h2 {
+        font-size: 36px;
+        margin: 0 0 15px;
+    }
+
+
+    .trending-content p {
+        color: #777;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }
+
+
+    .trending-icons {
+        width: 320px;
+        height: 250px;
+        position: relative;
+    }
+
+
+    .trending-icon {
+        width: 75px;
+        height: 75px;
+        border-radius: 20px;
+        background: white;
+        box-shadow: 0 10px 30px rgba(0,0,0,.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 30px;
+        position: absolute;
+    }
+
+
+    .icon-one {
+        top: 10px;
+        left: 80px;
+    }
+
+
+    .icon-two {
+        top: 100px;
+        left: 0;
+    }
+
+
+    .icon-three {
+        top: 120px;
+        right: 20px;
+    }
+
+
+    .icon-four {
+        bottom: 0;
+        left: 100px;
+    }
+
+
+    /* ========================================================= */
+    /* CTA */
+    /* ========================================================= */
+
+    .cta-section {
+        padding-top: 30px;
+        padding-bottom: 80px;
+    }
+
+
+    .cta-wrapper {
+        padding: 50px;
+        border-radius: 25px;
+        background: #111827;
+        color: white;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 30px;
+    }
+
+
+    .cta-content h2 {
+        font-size: 36px;
+        margin: 0 0 10px;
+    }
+
+
+    .cta-content p {
+        margin: 0;
+        color: #c7cbd4;
+        max-width: 600px;
+    }
+
+
+    .cta-section .secondary-btn {
+        background: white;
+    }
+
+
+    /* ========================================================= */
+    /* EMPTY MESSAGE */
+    /* ========================================================= */
+
+    .empty-message {
+        width: 100%;
+        padding: 50px 20px;
+        text-align: center;
+        border: 1px dashed #ddd;
+        border-radius: 15px;
+        grid-column: 1 / -1;
+    }
+
+
+    .empty-message h3 {
+        margin-top: 15px;
+    }
+
+
+    .empty-message p {
+        color: #777;
+    }
+
+
+    /* ========================================================= */
+    /* RESPONSIVE */
+    /* ========================================================= */
+
+    @@media (max-width: 992px) {
+
+        .hero-wrapper {
+            grid-template-columns: 1fr;
+        }
+
+        .hero-content {
+            text-align: center;
+        }
+
+        .hero-content > p {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons,
+        .hero-stats {
+            justify-content: center;
+        }
+
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .category-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .book-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .benefits-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .trending-wrapper,
+        .cta-wrapper {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .cta-buttons {
+            justify-content: center;
+        }
+
+    }
+
+
+    @@media (max-width: 576px) {
+
+        .hero,
+        .features-section,
+        .categories-section,
+        .popular-books,
+        .benefits-section,
+        .trending-section,
+        .cta-section {
+            padding: 55px 0;
+        }
+
+
+        .container {
+            width: 92%;
+        }
+
+
+        .hero-content h1 {
+            font-size: 38px;
+        }
+
+
+        .hero-stats {
+            gap: 20px;
+        }
+
+
+        .hero-visual {
+            min-height: 320px;
+        }
+
+
+        .hero-book-card {
+            width: 230px;
+            min-height: 260px;
+        }
+
+
+        .section-heading {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+
+        .section-heading h2 {
+            font-size: 28px;
+        }
+
+
+        .category-grid,
+        .book-grid,
+        .benefits-grid {
+            grid-template-columns: 1fr;
+        }
+
+
+        .book-image {
+            height: 260px;
+        }
+
+
+        .trending-wrapper,
+        .cta-wrapper {
+            padding: 35px 25px;
+        }
+
+
+        .trending-content h2,
+        .cta-content h2 {
+            font-size: 28px;
+        }
+
+
+        .trending-icons {
+            transform: scale(.85);
+        }
+
+    }
+
+</style>

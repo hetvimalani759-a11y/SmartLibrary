@@ -1,0 +1,466 @@
+﻿@model SmartLibrary.Models.Book
+
+@{
+    ViewData["Title"] = "Book Details";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var isAvailable = Model.AvailableCopies > 0;
+}
+
+<div class="book-details-page">
+
+    <div class="container py-5">
+
+        <!-- Breadcrumb -->
+        <div class="mb-4">
+            <a asp-controller="Book"
+               asp-action="Index"
+               class="text-decoration-none back-link">
+                <i class="bi bi-arrow-left"></i>
+                Back to Books
+            </a>
+        </div>
+
+        <!-- TempData Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["Success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["Error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+            </div>
+        }
+
+
+        <div class="row g-5">
+
+            <!-- Book Cover -->
+            <div class="col-lg-4">
+
+                <div class="book-cover-box">
+
+                    @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+                    {
+                        <img src="@Model.CoverImage"
+                             alt="@Model.Title"
+                             class="book-cover" />
+                    }
+                    else
+                    {
+                        <div class="no-cover">
+                            <i class="bi bi-book"></i>
+                            <span>No Cover Available</span>
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+
+            <!-- Book Information -->
+            <div class="col-lg-8">
+
+                <div class="book-info">
+
+                    <!-- Availability -->
+                    @if (isAvailable)
+                    {
+                        <span class="availability-badge available">
+                            <i class="bi bi-check-circle"></i>
+                            Available
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="availability-badge unavailable">
+                            <i class="bi bi-x-circle"></i>
+                            Currently Unavailable
+                        </span>
+                    }
+
+
+                    <!-- Category -->
+                    @if (Model.Category != null)
+                    {
+                        <div class="category-name">
+                            @Model.Category.CategoryName
+                        </div>
+                    }
+
+
+                    <!-- Title -->
+                    <h1 class="book-title">
+                        @Model.Title
+                    </h1>
+
+
+                    <!-- Author -->
+                    <div class="author-name">
+                        <i class="bi bi-person"></i>
+
+                        @if (Model.Author != null)
+                        {
+                            <span>By @Model.Author.Name</span>
+                        }
+                        else
+                        {
+                            <span>Unknown Author</span>
+                        }
+                    </div>
+
+
+                    <!-- Description -->
+                    @if (!string.IsNullOrWhiteSpace(Model.Description))
+                    {
+                        <div class="description-section">
+
+                            <h4>About this book</h4>
+
+                            <p>
+                                @Model.Description
+                            </p>
+
+                        </div>
+                    }
+
+
+                    <!-- Book Information -->
+                    <div class="book-meta">
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-translate"></i>
+                                Language
+                            </span>
+
+                            <span class="meta-value">
+                                @(string.IsNullOrWhiteSpace(Model.Language)
+                                    ? "Not specified"
+                                    : Model.Language)
+                            </span>
+                        </div>
+
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-calendar3"></i>
+                                Publication Year
+                            </span>
+
+                            <span class="meta-value">
+                                @Model.PublicationYear
+                            </span>
+                        </div>
+
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-upc-scan"></i>
+                                ISBN
+                            </span>
+
+                            <span class="meta-value">
+                                @(string.IsNullOrWhiteSpace(Model.ISBN)
+                                    ? "Not specified"
+                                    : Model.ISBN)
+                            </span>
+                        </div>
+
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-building"></i>
+                                Publisher
+                            </span>
+
+                            <span class="meta-value">
+                                @(string.IsNullOrWhiteSpace(Model.Publisher)
+                                    ? "Not specified"
+                                    : Model.Publisher)
+                            </span>
+                        </div>
+
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-stack"></i>
+                                Total Copies
+                            </span>
+
+                            <span class="meta-value">
+                                @Model.TotalCopies
+                            </span>
+                        </div>
+
+
+                        <div class="meta-item">
+                            <span class="meta-label">
+                                <i class="bi bi-book-half"></i>
+                                Available Copies
+                            </span>
+
+                            <span class="meta-value">
+                                @Model.AvailableCopies
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    <!-- Action Buttons -->
+                    <div class="book-actions">
+
+                        @if (isAvailable)
+                        {
+                            <a asp-controller="Library"
+                               asp-action="Borrow"
+                               asp-route-id="@Model.BookId"
+                               class="btn btn-primary borrow-btn">
+
+                                <i class="bi bi-bookmark-plus"></i>
+                                Borrow This Book
+
+                            </a>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary borrow-btn"
+                                    disabled>
+
+                                <i class="bi bi-x-circle"></i>
+                                Currently Unavailable
+
+                            </button>
+                        }
+
+
+                        <a asp-controller="Book"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-left"></i>
+                            Browse More Books
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .book-details-page {
+        background: #f8f9fc;
+        min-height: calc(100vh - 80px);
+    }
+
+    .back-link {
+        color: #4f46e5;
+        font-weight: 500;
+    }
+
+        .back-link:hover {
+            color: #3730a3;
+        }
+
+    .book-cover-box {
+        background: white;
+        border-radius: 20px;
+        padding: 25px;
+        box-shadow: 0 8px 30px rgba(0,0,0,.08);
+        text-align: center;
+    }
+
+    .book-cover {
+        width: 100%;
+        max-height: 520px;
+        object-fit: contain;
+        border-radius: 12px;
+    }
+
+    .no-cover {
+        height: 450px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #f1f3f8;
+        border-radius: 14px;
+        color: #8b8fa3;
+        gap: 10px;
+    }
+
+        .no-cover i {
+            font-size: 70px;
+        }
+
+        .no-cover span {
+            font-size: 15px;
+        }
+
+    .book-info {
+        background: white;
+        border-radius: 20px;
+        padding: 35px;
+        box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    }
+
+    .availability-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 14px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 18px;
+    }
+
+        .availability-badge.available {
+            background: #e9f9ef;
+            color: #16803c;
+        }
+
+        .availability-badge.unavailable {
+            background: #fdecec;
+            color: #c62828;
+        }
+
+    .category-name {
+        color: #6366f1;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: .5px;
+    }
+
+    .book-title {
+        font-size: 38px;
+        font-weight: 700;
+        line-height: 1.2;
+        color: #202124;
+        margin-bottom: 12px;
+    }
+
+    .author-name {
+        font-size: 17px;
+        color: #6b7280;
+        margin-bottom: 30px;
+    }
+
+        .author-name i {
+            margin-right: 7px;
+        }
+
+    .description-section {
+        margin-bottom: 30px;
+    }
+
+        .description-section h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #202124;
+        }
+
+        .description-section p {
+            color: #6b7280;
+            line-height: 1.8;
+            margin-bottom: 0;
+        }
+
+    .book-meta {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+
+    .meta-item {
+        background: #f8f9fc;
+        padding: 15px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .meta-label {
+        color: #777;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+        .meta-label i {
+            margin-right: 5px;
+        }
+
+    .meta-value {
+        color: #222;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .book-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .borrow-btn {
+        min-width: 190px;
+    }
+
+    @@media (max-width: 768px) {
+
+
+        .book-info {
+            padding: 25px;
+        }
+
+        .book-title {
+            font-size: 30px;
+        }
+
+        .book-meta {
+            grid-template-columns: 1fr;
+        }
+
+        .book-actions {
+            flex-direction: column;
+        }
+
+            .book-actions .btn {
+                width: 100%;
+            }
+    }
+
+</style>

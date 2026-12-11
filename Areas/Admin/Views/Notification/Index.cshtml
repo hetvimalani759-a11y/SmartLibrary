@@ -1,0 +1,86 @@
+﻿@model IEnumerable<SmartLibrary.Models.Notification> 
+@{
+	ViewData["Title"] = "Notifications"; Layout = "~/Views/Shared/_AdminLayout.cshtml"; ; var notifications = Model?.ToList() ?? new List<SmartLibrary.Models.Notification>();
+}
+<style>																																													.notification-page {
+																																														padding: 24px;
+																																													}
+
+																																													.notification-card {
+																																														background: #fff;
+																																														border: 1px solid #e5e7eb;
+																																														border-radius: 12px;
+																																														padding: 18px;
+																																														margin-bottom: 14px;
+																																														box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+																																													}
+
+																																														.notification-card.unread {
+																																															border-left: 5px solid #2563eb;
+																																															background: #eff6ff;
+																																														}
+
+																																													.notification-title {
+																																														font-size: 17px;
+																																														font-weight: 600;
+																																														margin-bottom: 8px;
+																																													}
+
+																																													.notification-message {
+																																														color: #4b5563;
+																																														margin-bottom: 10px;
+																																														overflow-wrap: anywhere;
+																																													}
+
+																																													.notification-date {
+																																														font-size: 13px;
+																																														color: #6b7280;
+																																													}
+
+																																													.notification-actions {
+																																														display: flex;
+																																														gap: 10px;
+																																														flex-wrap: wrap;
+																																														margin-top: 12px;
+																																													}
+
+																																													.empty-notifications {
+																																														text-align: center;
+																																														padding: 50px 20px;
+																																														background: #fff;
+																																														border: 1px dashed #d1d5db;
+																																														border-radius: 12px;
+																																													}
+</style>
+<div class="notification-page">
+	@if (TempData["Success"] != null)
+	{
+		<div class="alert alert-success"> @TempData["Success"] </div>
+	}
+	@if (TempData["Error"] != null)
+	{
+		<div class="alert alert-danger"> @TempData["Error"] </div>
+	}
+	<div class="d-flex justify-content-between align-items-center mb-4">
+		<div> <h2>Notifications</h2> <p class="text-muted mb-0"> View and manage your library notifications. </p> </div> <span class="badge bg-primary fs-6">
+		@notifications.Count(n => n.ReadAt == null) Unread
+	</span>
+</div> @if (!notifications.Any()) {
+	<div class="empty-notifications"> <i class="bi bi-bell fs-1 text-muted"></i> <h5 class="mt-3">No notifications yet</h5> <p class="text-muted mb-0"> New notifications will appear here. </p> </div>
+} else
+{
+	@foreach (var note in notifications)
+	{
+		<div class="notification-card @(note.ReadAt == null ? "unread" : "")"> <div class="d-flex justify-content-between align-items-start gap-3"> <div class="notification-title"> @note.Title @if (note.ReadAt == null) {
+			<span class="badge bg-primary ms-2">New</span>
+		}
+	</div> <span class="badge bg-secondary"> @(string.IsNullOrWhiteSpace(note.Type) ? "General" : note.Type) </span> </div> <div class="notification-message"> @note.Message </div> <div class="notification-date"> <i class="bi bi-clock"></i> @note.CreatedAt.ToString("dd MMM yyyy, hh:mm tt") </div> <div class="notification-actions"> @if (note.ReadAt == null) {
+			<form action="@Url.Action("MarkRead", "Notification", new { area = "Admin" })" method="post"> @Html.AntiForgeryToken() <input type="hidden" name="id" value="@note.NotificationId" /> <button type="submit" class="btn btn-sm btn-primary"> <i class="bi bi-check2"></i> Mark as Read </button> </form>
+}
+@if (!string.IsNullOrWhiteSpace(note.ActionUrl) && Url.IsLocalUrl(note.ActionUrl))
+{
+	<a href="@note.ActionUrl" class="btn btn-sm btn-primary"> View Details </a>
+}
+</div> </div>
+}
+ } </ div >

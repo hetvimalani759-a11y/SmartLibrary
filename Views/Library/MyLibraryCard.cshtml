@@ -1,0 +1,202 @@
+﻿
+@model SmartLibrary.Models.LibraryUser
+
+@{
+    ViewData["Title"] = "My Library Card";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .library-card {
+        max-width: 650px;
+        margin: 30px auto;
+        border-radius: 18px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #172554, #1d4ed8);
+        color: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.20);
+    }
+
+    .library-card-header {
+        padding: 24px;
+        background: rgba(0, 0, 0, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .library-card-header h3 {
+        margin: 0;
+        font-weight: 700;
+    }
+
+    .library-card-body {
+        padding: 30px;
+    }
+
+    .library-card-label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        opacity: 0.75;
+        margin-bottom: 4px;
+    }
+
+    .library-card-value {
+        font-size: 17px;
+        font-weight: 600;
+        margin-bottom: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    .library-card-number {
+        background: rgba(255, 255, 255, 0.13);
+        border-radius: 10px;
+        padding: 15px;
+        margin-top: 10px;
+    }
+
+    .library-card-footer {
+        padding: 15px 30px;
+        background: rgba(0, 0, 0, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .member-status {
+        display: inline-block;
+        background: #dcfce7;
+        color: #166534;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .member-status.inactive {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+
+        .library-card,
+        .library-card * {
+            visibility: visible;
+        }
+
+        .library-card {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: none;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .no-print {
+            display: none !important;
+        }
+    }
+</style>
+
+<div class="container py-4">
+    <div class="text-center mb-4 no-print">
+        <h2>My Library Card</h2>
+        <p class="text-muted">Your digital library membership card.</p>
+    </div>
+
+    <div class="library-card">
+        <div class="library-card-header">
+            <div>
+                <h3>
+                    <i class="bi bi-book-half"></i>
+                    SmartLibrary
+                </h3>
+                <small>LIBRARY MEMBERSHIP CARD</small>
+            </div>
+
+            <i class="bi bi-person-vcard" style="font-size: 48px;"></i>
+        </div>
+
+        <div class="library-card-body">
+            <div class="library-card-label">Member Name</div>
+            <div class="library-card-value" style="font-size: 25px;">
+                @Model.FullName
+            </div>
+
+            <div class="row">
+                <div class="col-sm-6">
+                    <div class="library-card-label">Member ID</div>
+                    <div class="library-card-value">
+                        @Model.Id
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="library-card-label">Membership Date</div>
+                    <div class="library-card-value">
+                        @Model.CreatedAt.ToString("dd MMM yyyy")
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="library-card-label">Email Address</div>
+                    <div class="library-card-value">
+                        @Model.Email
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="library-card-label">Mobile Number</div>
+                    <div class="library-card-value">
+                        @Model.Phone
+                    </div>
+                </div>
+
+                <div class="col-sm-6">
+                    <div class="library-card-label">Membership Status</div>
+                    <div class="library-card-value">
+                        @if (Model.IsActive)
+                        {
+                            <span class="member-status">ACTIVE</span>
+                        }
+                        else
+                        {
+                            <span class="member-status inactive">INACTIVE</span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="library-card-number">
+                <div class="library-card-label">Library Card Number</div>
+                <div style="font-size: 22px; font-weight: 700;">
+                    SL-@Model.Id.ToString("D6")
+                </div>
+            </div>
+        </div>
+
+        <div class="library-card-footer">
+            <span>SmartLibrary Membership</span>
+            <i class="bi bi-bookmark-check-fill" style="font-size: 25px;"></i>
+        </div>
+    </div>
+
+    <div class="text-center mt-4 no-print">
+        <button type="button" onclick="window.print()" class="btn btn-primary me-2">
+            <i class="bi bi-printer"></i>
+            Print Library Card
+        </button>
+
+        <a asp-controller="Book" asp-action="Index" class="btn btn-outline-secondary">
+            Back to Books
+        </a>
+    </div>
+</div>

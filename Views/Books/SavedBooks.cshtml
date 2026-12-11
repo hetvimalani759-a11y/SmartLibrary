@@ -1,0 +1,475 @@
+﻿@model IEnumerable<SmartLibrary.Models.Book>
+
+@{
+    ViewData["Title"] = "Saved Books";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .saved-page {
+        padding: 45px 0 70px;
+        background: #f8f9fc;
+        min-height: 80vh;
+    }
+
+    .saved-header {
+        margin-bottom: 30px;
+    }
+
+    .saved-header h1 {
+        font-size: 32px;
+        font-weight: 700;
+        color: #1f2937;
+        margin-bottom: 8px;
+    }
+
+    .saved-header p {
+        color: #6b7280;
+        margin: 0;
+    }
+
+    .saved-card {
+        background: #ffffff;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid #e5e7eb;
+        height: 100%;
+        transition: all 0.25s ease;
+    }
+
+    .saved-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+
+    .saved-book-image {
+        height: 260px;
+        background: #eef2f7;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .saved-book-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    .no-cover {
+        font-size: 65px;
+        color: #9ca3af;
+    }
+
+    .saved-badge {
+        position: absolute;
+        top: 14px;
+        left: 14px;
+        background: #ffffff;
+        color: #374151;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+    }
+
+    .availability-badge {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .available {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .unavailable {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+    .saved-content {
+        padding: 20px;
+    }
+
+    .saved-content h3 {
+        font-size: 19px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+
+    .saved-author {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .saved-category {
+        color: #4f46e5;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .saved-copies {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 18px;
+    }
+
+    .saved-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .saved-actions .btn {
+        border-radius: 8px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .empty-saved {
+        background: #ffffff;
+        border: 1px solid #e5e7eb;
+        border-radius: 18px;
+        padding: 65px 25px;
+        text-align: center;
+    }
+
+    .empty-saved i {
+        font-size: 65px;
+        color: #cbd5e1;
+        display: block;
+        margin-bottom: 20px;
+    }
+
+    .empty-saved h3 {
+        font-size: 24px;
+        font-weight: 700;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .empty-saved p {
+        color: #6b7280;
+        margin-bottom: 22px;
+    }
+
+    @@media (max-width: 576px) {
+        .saved-page {
+            padding: 30px 0 50px;
+        }
+
+        .saved-header h1 {
+            font-size: 27px;
+        }
+
+        .saved-book-image {
+            height: 230px;
+        }
+    }
+</style>
+
+<div class="saved-page">
+
+    <div class="container">
+
+        <!-- ================= HEADER ================= -->
+
+        <div class="saved-header">
+
+            <h1>
+                <i class="bi bi-bookmark-heart me-2"></i>
+                Saved Books
+            </h1>
+
+            <p>
+                Books you have saved for later.
+            </p>
+
+        </div>
+
+
+        <!-- ================= SUCCESS MESSAGE ================= -->
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-check-circle me-2"></i>
+
+                @TempData["Success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+
+        <!-- ================= ERROR MESSAGE ================= -->
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-exclamation-circle me-2"></i>
+
+                @TempData["Error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+
+        <!-- ================= INFO MESSAGE ================= -->
+
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show"
+                 role="alert">
+
+                <i class="bi bi-info-circle me-2"></i>
+
+                @TempData["Info"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+        }
+
+
+        <!-- ================= SAVED BOOKS ================= -->
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+
+                @foreach (var book in Model)
+                {
+                    <div class="col-xl-3 col-lg-4 col-md-6">
+
+                        <div class="saved-card">
+
+                            <!-- BOOK IMAGE -->
+
+                            <div class="saved-book-image">
+
+                                <span class="saved-badge">
+                                    <i class="bi bi-bookmark-heart me-1"></i>
+                                    Saved
+                                </span>
+
+
+                                @if (book.AvailableCopies > 0)
+                                {
+                                    <span class="availability-badge available">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Available
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="availability-badge unavailable">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Unavailable
+                                    </span>
+                                }
+
+
+                                @if (!string.IsNullOrWhiteSpace(book.CoverImage))
+                                {
+                                    <img src="@book.CoverImage"
+                                         alt="@book.Title" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-book no-cover"></i>
+                                }
+
+                            </div>
+
+
+                            <!-- BOOK INFORMATION -->
+
+                            <div class="saved-content">
+
+                                <h3>
+                                    @book.Title
+                                </h3>
+
+
+                                <div class="saved-author">
+
+                                    <i class="bi bi-person me-1"></i>
+
+                                    @(book.Author?.Name ?? "Unknown Author")
+
+                                </div>
+
+
+                                <div class="saved-category">
+
+                                    <i class="bi bi-tag me-1"></i>
+
+                                    @(book.Category?.CategoryName ?? "Uncategorized")
+
+                                </div>
+
+
+                                <div class="saved-copies">
+
+                                    <i class="bi bi-stack me-1"></i>
+
+                                    @book.AvailableCopies
+                                    available out of
+                                    @book.TotalCopies
+                                    copies
+
+                                </div>
+
+
+                                <!-- ================= BUTTONS ================= -->
+
+                                <div class="saved-actions">
+
+                                    <!-- DETAILS -->
+
+                                    <a asp-controller="Book"
+                                       asp-action="Details"
+                                       asp-route-id="@book.BookId"
+                                       class="btn btn-outline-primary">
+
+                                        <i class="bi bi-eye me-1"></i>
+                                        Details
+
+                                    </a>
+
+
+                                    <!-- BORROW -->
+
+                                    @if (book.AvailableCopies > 0)
+                                    {
+                                        <form asp-controller="Library"
+                                              asp-action="Borrow"
+                                              method="post"
+                                              class="d-inline">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="bookId"
+                                                   value="@book.BookId" />
+
+                                            <button type="submit"
+                                                    class="btn btn-primary">
+
+                                                <i class="bi bi-book-half me-1"></i>
+                                                Borrow Book
+
+                                            </button>
+
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <button type="button"
+                                                class="btn btn-secondary"
+                                                disabled>
+
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Not Available
+
+                                        </button>
+                                    }
+
+
+                                    <!-- UNSAVE -->
+
+                                    <form asp-controller="Book"
+                                          asp-action="Unsave"
+                                          method="post"
+                                          class="d-inline">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="bookId"
+                                               value="@book.BookId" />
+
+                                        <button type="submit"
+                                                class="btn btn-outline-danger">
+
+                                            <i class="bi bi-bookmark-x me-1"></i>
+                                            Remove
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <!-- ================= EMPTY STATE ================= -->
+
+            <div class="empty-saved">
+
+                <i class="bi bi-bookmark-heart"></i>
+
+                <h3>
+                    No Saved Books
+                </h3>
+
+                <p>
+                    You haven't saved any books yet.
+                    Browse our collection and save books
+                    you want to read later.
+                </p>
+
+                <a asp-controller="Book"
+                   asp-action="Index"
+                   class="btn btn-primary">
+
+                    <i class="bi bi-search me-1"></i>
+                    Browse Books
+
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</div>

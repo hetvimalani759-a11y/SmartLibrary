@@ -1,0 +1,225 @@
+
+@model IEnumerable<SmartLibrary.Models.LibraryUser>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Members";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-people-fill me-2"></i>
+                Members
+            </h3>
+
+            <p class="text-muted mb-0">
+                Manage library members
+            </p>
+        </div>
+
+        <!-- ADD MEMBER -->
+        <a href="/Admin/Member/Create"
+           class="btn btn-primary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Member
+
+        </a>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    <!-- MEMBER CARD -->
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <!-- EMPTY STATE -->
+                <div class="text-center py-5">
+
+                    <i class="bi bi-people"
+                       style="font-size:48px; opacity:0.4;">
+                    </i>
+
+                    <h5 class="mt-3">
+                        No members found
+                    </h5>
+
+                    <p class="text-muted">
+                        Add your first member using the button above.
+                    </p>
+
+                    <a href="/Admin/Member/Create"
+                       class="btn btn-primary"
+                       style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Add First Member
+
+                    </a>
+                </div>
+            }
+            else
+            {
+                <!-- MEMBER TABLE -->
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Full Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Created</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                var number = 1;
+                            }
+
+                            @foreach (var member in Model)
+                            {
+                                <tr>
+                                    <!-- NUMBER -->
+                                    <td>@number</td>
+
+                                    <!-- NAME -->
+                                    <td>
+                                        <strong>@member.FullName</strong>
+                                    </td>
+
+                                    <!-- USERNAME -->
+                                    <td>@member.Username</td>
+
+                                    <!-- EMAIL -->
+                                    <td>@member.Email</td>
+
+                                    <!-- PHONE -->
+                                    <td>@member.Phone</td>
+
+                                    <!-- CREATED DATE -->
+                                    <td>
+                                        @member.CreatedAt.ToString("yyyy-MM-dd")
+                                    </td>
+
+                                    <!-- STATUS -->
+                                    <td class="text-center">
+                                        @if (member.IsActive)
+                                        {
+                                            <span class="badge bg-success px-3 py-2">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                Active
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger px-3 py-2">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Inactive
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- ACTION BUTTONS -->
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- EDIT -->
+                                            <a href="/Admin/Member/Edit/@member.Id"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Edit Member"
+                                               style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+
+                                            <!-- DETAILS -->
+                                            <a href="/Admin/Member/Details/@member.Id"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               title="View Details"
+                                               style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+
+                                            <!-- DEACTIVATE -->
+                                            @if (member.IsActive)
+                                            {
+                                                <form action="/Admin/Member/Delete/@member.Id"
+                                                      method="post"
+                                                      style="display:inline; position:relative; z-index:99999; pointer-events:auto;">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger"
+                                                            title="Deactivate Member"
+                                                            onclick="return confirm('Are you sure you want to deactivate this member?');"
+                                                            style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                        <i class="bi bi-person-x"></i>
+                                                    </button>
+                                                </form>
+                                            }
+
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                number++;
+                            }
+
+                        </tbody>
+                    </table>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>

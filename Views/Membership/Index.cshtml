@@ -1,0 +1,357 @@
+﻿@model SmartLibrary.Models.LibraryMembership?
+
+@{
+    ViewData["Title"] = "Library Membership";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var today = DateTime.Today;
+
+    var isPaid = Model?.PaymentStatus == "Paid";
+
+    var isActive = isPaid &&
+                   Model?.MembershipStatus == "Active" &&
+                   Model.ExpiryDate.HasValue &&
+                   Model.ExpiryDate.Value.Date >= today;
+
+    var daysRemaining = isActive
+        ? (Model!.ExpiryDate!.Value.Date - today).Days
+        : 0;
+
+    var canRenew = isActive && daysRemaining <= 7;
+
+    var isPending = Model != null &&
+                        Model.PaymentStatus == "Pending";
+}
+
+<style>
+    .membership-page {
+        min-height: 70vh;
+        background: #f8fafc;
+        border-radius: 20px;
+        padding: 35px 15px;
+    }
+
+    .membership-card {
+        max-width: 520px;
+        border: none;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #ffffff;
+        box-shadow: 0 15px 45px rgba(15, 23, 42, 0.09);
+    }
+
+    .membership-card-header {
+        background: linear-gradient(135deg, #1d4ed8, #4f46e5);
+        color: #ffffff;
+        padding: 30px 20px;
+    }
+
+    .membership-icon {
+        width: 75px;
+        height: 75px;
+        border-radius: 20px;
+        background: rgba(255,255,255,.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 15px;
+    }
+
+    .membership-price {
+        color: #1d4ed8;
+        font-size: 42px;
+        font-weight: 800;
+    }
+
+    .membership-feature {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid #edf0f5;
+        text-align: left;
+    }
+
+        .membership-feature i {
+            color: #16a34a;
+            font-size: 19px;
+        }
+
+    .membership-status {
+        border-radius: 12px;
+        padding: 16px;
+    }
+
+    .membership-action {
+        min-height: 48px;
+        border-radius: 10px;
+        font-weight: 600;
+    }
+
+    .membership-note {
+        color: #64748b;
+        font-size: 13px;
+    }
+</style>
+
+<div class="container py-4 py-md-5">
+
+    @if (TempData["PaymentError"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["PaymentError"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+        </div>
+    }
+
+    <div class="membership-page">
+
+        <div class="text-center mb-4">
+
+            <span class="badge rounded-pill text-bg-primary px-3 py-2 mb-3">
+                <i class="bi bi-book-half me-1"></i>
+                SMARTLIBRARY
+            </span>
+
+            <h2 class="fw-bold">Library Membership</h2>
+
+            <p class="text-muted">
+                Manage your membership and enjoy your reading journey.
+            </p>
+
+        </div>
+
+        <div class="card membership-card mx-auto">
+
+            <div class="membership-card-header text-center">
+
+                <div class="membership-icon">
+                    <i class="bi bi-person-vcard"></i>
+                </div>
+
+                <h3 class="fw-bold mb-2">Annual Membership</h3>
+
+                <p class="mb-0 opacity-75">
+                    Your gateway to the SmartLibrary experience
+                </p>
+
+            </div>
+
+            <div class="card-body p-4 p-md-5">
+
+                <div class="text-center mb-4">
+
+                    <div class="membership-price">
+                        ₹500
+                        <span class="fs-6 fw-normal text-muted">/ year</span>
+                    </div>
+
+                    <p class="text-muted small mb-0">
+                        Annual membership fee
+                    </p>
+
+                </div>
+
+                <div class="mb-4">
+
+                    <div class="membership-feature">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>One-year membership validity</span>
+                    </div>
+
+                    <div class="membership-feature">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Digital library card</span>
+                    </div>
+
+                    <div class="membership-feature">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Membership status and expiry details</span>
+                    </div>
+
+                    <div class="membership-feature">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>Convenient online membership payment</span>
+                    </div>
+
+                </div>
+
+                @if (isActive)
+                {
+                    <div class="membership-status alert alert-success">
+
+                        <div class="d-flex align-items-center mb-2">
+
+                            <i class="bi bi-patch-check-fill fs-3 me-3"></i>
+
+                            <div>
+                                <h5 class="fw-bold mb-1">
+                                    Membership Active
+                                </h5>
+
+                                <span class="small">
+                                    Your membership is currently valid.
+                                </span>
+                            </div>
+
+                        </div>
+
+                        <hr />
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Payment Status</span>
+                            <strong>Paid</strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Expiry Date</span>
+                            <strong>
+                                @Model!.ExpiryDate!.Value.ToString("dd MMM yyyy")
+                            </strong>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <span>Days Remaining</span>
+                            <strong>@daysRemaining days</strong>
+                        </div>
+
+                    </div>
+
+                    <a asp-controller="Library"
+                       asp-action="MyLibraryCard"
+                       class="btn btn-primary membership-action w-100 mb-3">
+
+                        <i class="bi bi-person-vcard me-2"></i>
+                        View My Library Card
+
+                    </a>
+
+                    @if (canRenew)
+                    {
+                        <div class="alert alert-warning small">
+
+                            <i class="bi bi-clock-history me-2"></i>
+
+                            Your membership expires in @daysRemaining day(s).
+                            You can renew it now.
+
+                        </div>
+
+                        <a asp-controller="Membership"
+                           asp-action="Payment"
+                           class="btn btn-outline-primary membership-action w-100">
+
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            Renew Membership — ₹500
+
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="membership-note text-center">
+                            <i class="bi bi-shield-check me-1"></i>
+                            Your membership is active. No payment is required now.
+                        </div>
+                    }
+                }
+                else if (isPending)
+                {
+                    <div class="alert alert-warning membership-status">
+
+                        <h5 class="fw-bold">
+                            <i class="bi bi-hourglass-split me-2"></i>
+                            Payment Pending
+                        </h5>
+
+                        <p class="mb-0 small">
+                            Your membership payment has not been confirmed.
+                            Complete the payment to activate your membership.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Membership"
+                       asp-action="Payment"
+                       class="btn btn-warning membership-action w-100">
+
+                        <i class="bi bi-credit-card me-2"></i>
+                        Complete Payment — ₹500
+
+                    </a>
+                }
+                else if (Model?.PaymentStatus == "Paid" &&
+                         Model?.MembershipStatus == "Active")
+                {
+                    <div class="alert alert-danger membership-status">
+
+                        <h5 class="fw-bold">
+                            <i class="bi bi-calendar-x me-2"></i>
+                            Membership Expired
+                        </h5>
+
+                        <p class="mb-0 small">
+                            Your membership has expired.
+                            Renew it to continue using your membership benefits.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Membership"
+                       asp-action="Payment"
+                       class="btn btn-success membership-action w-100">
+
+                        <i class="bi bi-arrow-repeat me-2"></i>
+                        Renew Membership — ₹500
+
+                    </a>
+                }
+                else
+                {
+                    <div class="alert alert-info membership-status">
+
+                        <h5 class="fw-bold">
+                            <i class="bi bi-info-circle me-2"></i>
+                            Get Your Membership
+                        </h5>
+
+                        <p class="mb-0 small">
+                            Purchase your annual membership for ₹500.
+                            Your membership will be activated after successful
+                            payment verification.
+                        </p>
+
+                    </div>
+
+                    <a asp-controller="Membership"
+                       asp-action="Payment"
+                       class="btn btn-success membership-action w-100">
+
+                        <i class="bi bi-credit-card me-2"></i>
+                        Pay ₹500 Now
+
+                    </a>
+                }
+
+                <div class="text-center membership-note mt-4">
+
+                    <i class="bi bi-shield-lock me-1"></i>
+
+                    Secure payment powered by Razorpay.
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

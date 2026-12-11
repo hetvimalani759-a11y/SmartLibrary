@@ -1,0 +1,390 @@
+﻿@model SmartLibrary.Models.RegisterViewModel
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Admin Register";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Admin Register - SmartLibrary</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+</head>
+
+<body class="admin-body">
+
+    <div class="container-fluid py-5">
+
+        <div class="d-flex justify-content-center align-items-center"
+             style="min-height:70vh;">
+
+            <div class="card shadow-sm"
+                 style="max-width:920px; width:100%; border-radius:16px; overflow:hidden;">
+
+                <div class="row g-0">
+
+                    <!-- LEFT SIDE -->
+                    <div class="col-md-6 d-none d-md-flex align-items-center"
+                         style="background:linear-gradient(135deg,#f0f6ff,#eef4ff); padding:40px;">
+
+                        <div style="width:100%; padding:10px;">
+
+                            <div class="logo" style="margin-bottom:18px;">
+                                <i class="bi bi-book-half"></i>
+                                <span>SmartLibrary</span>
+                            </div>
+
+                            <h3 style="color:#172554; margin-bottom:12px;">
+                                Join SmartLibrary
+                            </h3>
+
+                            <p class="text-muted" style="line-height:1.45;">
+                                Create your library account and manage
+                                books, members and transactions from
+                                one place.
+                            </p>
+
+                            <div style="margin-top:24px;
+                                display:flex;
+                                gap:12px;
+                                flex-wrap:wrap;">
+
+                                <span class="badge bg-primary">
+                                    📚 Books
+                                </span>
+
+                                <span class="badge bg-success">
+                                    👥 Members
+                                </span>
+
+                                <span class="badge bg-warning text-dark">
+                                    🔁 Issue/Return
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RIGHT SIDE -->
+                    <div class="col-md-6 p-4">
+
+                        <div class="p-3"
+                             style="max-width:420px; margin:0 auto;">
+
+                            <h4 class="mb-2">
+                                Create Account
+                            </h4>
+
+                            <p class="text-muted mb-4">
+                                Register your SmartLibrary account.
+                            </p>
+
+
+                            <!-- VALIDATION -->
+                            <div asp-validation-summary="All"
+                                 class="text-danger mb-3">
+                            </div>
+
+
+                            <!-- REGISTER FORM -->
+                            <form asp-area="Admin"
+                                  asp-controller="Account"
+                                  asp-action="Register"
+                                  method="post">
+
+                                @Html.AntiForgeryToken()
+
+
+                                <!-- FULL NAME -->
+                                <div class="mb-3">
+
+                                    <label asp-for="FullName"
+                                           class="form-label">
+                                        Full Name
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-person"></i>
+                                        </span>
+
+                                        <input asp-for="FullName"
+                                               class="form-control border-start-0"
+                                               placeholder="Enter your full name" />
+
+                                    </div>
+
+                                    <span asp-validation-for="FullName"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- EMAIL -->
+                                <div class="mb-3">
+
+                                    <label asp-for="Email"
+                                           class="form-label">
+                                        Email
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-envelope"></i>
+                                        </span>
+
+                                        <input asp-for="Email"
+                                               type="email"
+                                               class="form-control border-start-0"
+                                               placeholder="name@domain.com" />
+
+                                    </div>
+
+                                    <span asp-validation-for="Email"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- PHONE -->
+                                <div class="mb-3">
+
+                                    <label asp-for="Phone"
+                                           class="form-label">
+                                        Phone
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-telephone"></i>
+                                        </span>
+
+                                        <input asp-for="Phone"
+                                               type="tel"
+                                               class="form-control border-start-0"
+                                               placeholder="Enter phone number" />
+
+                                    </div>
+
+                                    <span asp-validation-for="Phone"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- USERNAME -->
+                                <div class="mb-3">
+
+                                    <label asp-for="Username"
+                                           class="form-label">
+                                        Username
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-person-badge"></i>
+                                        </span>
+
+                                        <input asp-for="Username"
+                                               class="form-control border-start-0"
+                                               placeholder="Choose a username" />
+
+                                    </div>
+
+                                    <span asp-validation-for="Username"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- PASSWORD -->
+                                <div class="mb-3">
+
+                                    <label asp-for="Password"
+                                           class="form-label">
+                                        Password
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-lock"></i>
+                                        </span>
+
+                                        <input asp-for="Password"
+                                               id="passwordInput"
+                                               type="password"
+                                               class="form-control border-start-0"
+                                               placeholder="Create a password" />
+
+                                        <button type="button"
+                                                id="togglePwd"
+                                                class="btn btn-outline-secondary">
+
+                                            <i id="pwdIcon"
+                                               class="bi bi-eye">
+                                            </i>
+
+                                        </button>
+
+                                    </div>
+
+                                    <span asp-validation-for="Password"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+
+
+                                <!-- CONFIRM PASSWORD -->
+                                <div class="mb-3">
+
+                                    <label asp-for="ConfirmPassword"
+                                           class="form-label">
+                                        Confirm Password
+                                    </label>
+
+                                    <div class="input-group">
+
+                                        <span class="input-group-text bg-white border-end-0">
+                                            <i class="bi bi-shield-lock"></i>
+                                        </span>
+
+                                        <input asp-for="ConfirmPassword"
+                                               id="confirmPasswordInput"
+                                               type="password"
+                                               class="form-control border-start-0"
+                                               placeholder="Confirm your password" />
+
+                                    </div>
+
+                                    <span asp-validation-for="ConfirmPassword"
+                                          class="text-danger small">
+                                    </span>
+
+                                </div>
+                                <!-- TERMS & CONDITIONS -->
+                                <div class="form-check mb-3">
+
+                                    <input asp-for="AcceptTerms"
+                                           class="form-check-input"
+                                           type="checkbox"
+                                           id="acceptTerms" />
+
+                                    <label asp-for="AcceptTerms"
+                                           class="form-check-label">
+                                        I agree to the Terms & Conditions
+                                    </label>
+
+                                    <div>
+                                        <span asp-validation-for="AcceptTerms"
+                                              class="text-danger small">
+                                        </span>
+                                    </div>
+
+                                </div>
+
+                                <!-- REGISTER BUTTON -->
+                                <div class="d-grid">
+
+                                    <button type="submit"
+                                            class="btn btn-primary btn-lg">
+
+                                        <i class="bi bi-person-plus me-1"></i>
+                                        Create Account
+
+                                    </button>
+
+                                </div>
+
+                            </form>
+
+                            <!-- LOGIN -->
+                            <div class="text-center mt-3 small text-muted">
+                                Already have an account?
+                                <a href="/Admin/Account/Login">
+                                    Sign In
+                                </a>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Error
+        </div>
+    }
+    <!-- PASSWORD SHOW / HIDE -->
+    <script>
+
+            var passwordInput =
+                document.getElementById("passwordInput");
+
+            var togglePwd =
+                document.getElementById("togglePwd");
+
+            var pwdIcon =
+                document.getElementById("pwdIcon");
+
+
+            if (passwordInput && togglePwd && pwdIcon) {
+
+                togglePwd.addEventListener("click", function() {
+
+                    if (passwordInput.type === "password") {
+
+                        passwordInput.type = "text";
+                        pwdIcon.className = "bi bi-eye-slash";
+
+                    }
+                    else {
+
+                        passwordInput.type = "password";
+                        pwdIcon.className = "bi bi-eye";
+
+                    }
+
+                });
+
+            }
+
+    </script>
+
+</body>
+</html>

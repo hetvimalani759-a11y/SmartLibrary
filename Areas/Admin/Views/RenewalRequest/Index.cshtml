@@ -1,0 +1,388 @@
+﻿
+@model IEnumerable<SmartLibrary.Models.RenewalRequest>
+
+@using System
+@using System.Linq
+@using System.Collections.Generic
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Book Renewal Requests";
+
+    var requests = Model?.ToList()
+        ?? new List<SmartLibrary.Models.RenewalRequest>();
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-arrow-repeat me-2"></i>
+                Book Renewal Requests
+            </h3>
+
+            <p class="text-muted mb-0">
+                Review member requests to extend their book borrowing period.
+            </p>
+        </div>
+
+        <a href="@Url.Action("Index", "Issue", new { area = "Admin" })"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Issued Books
+        </a>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- SUMMARY CARDS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total Requests</div>
+                    <h3 class="fw-bold mb-0">@requests.Count</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Pending Requests</div>
+                    <h3 class="fw-bold text-warning mb-0">
+                        @requests.Count(r => r.Status == "Pending")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Approved Requests</div>
+                    <h3 class="fw-bold text-success mb-0">
+                        @requests.Count(r => r.Status == "Approved")
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- REQUEST TABLE -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-bold mb-0">
+                <i class="bi bi-list-check me-2"></i>
+                Renewal Request History
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            @if (!requests.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-arrow-repeat text-muted"
+                       style="font-size:48px;"></i>
+
+                    <h5 class="mt-3">No Renewal Requests</h5>
+
+                    <p class="text-muted mb-0">
+                        Member book renewal requests will appear here.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Book</th>
+                                <th>Member</th>
+                                <th>Issue Date</th>
+                                <th>Current Due Date</th>
+                                <th>Renewals Used</th>
+                                <th>Request Date</th>
+                                <th>Status</th>
+                                <th style="min-width:260px;">Admin Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var request in requests)
+                            {
+                                var issue = request.Issue;
+
+                                bool canApprove =
+                                    issue != null &&
+                                    issue.ReturnDate == null &&
+                                    issue.Status == "Issued" &&
+                                    issue.DueDate.Date >= DateTime.Today &&
+                                    issue.RenewalCount < 2;
+
+                                <tr>
+
+                                    <!-- REQUEST ID -->
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            #@request.RenewalRequestId
+                                        </span>
+                                    </td>
+
+                                    <!-- BOOK -->
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @(issue?.Book?.Title ?? "Book unavailable")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Issue ID: @(issue?.IssueId.ToString() ?? "-")
+                                        </small>
+                                    </td>
+
+                                    <!-- MEMBER -->
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @(request.LibraryUser?.FullName ?? "Unknown Member")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Member ID: @request.LibraryUserId
+                                        </small>
+                                    </td>
+
+                                    <!-- ISSUE DATE -->
+                                    <td>
+                                        @(issue != null
+                                            ? issue.IssueDate.ToString("dd MMM yyyy")
+                                            : "-")
+                                    </td>
+
+                                    <!-- DUE DATE -->
+                                    <td>
+                                        @if (issue == null)
+                                        {
+                                            <span>-</span>
+                                        }
+                                        else if (issue.ReturnDate != null)
+                                        {
+                                            <span class="text-muted">Book returned</span>
+                                        }
+                                        else if (issue.DueDate.Date < DateTime.Today)
+                                        {
+                                            <span class="text-danger fw-semibold">
+                                                @issue.DueDate.ToString("dd MMM yyyy")
+                                            </span>
+                                            <br />
+                                            <span class="badge bg-danger">Overdue</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="fw-semibold">
+                                                @issue.DueDate.ToString("dd MMM yyyy")
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- RENEWAL COUNT -->
+                                    <td>
+                                        @if (issue != null)
+                                        {
+                                            <span class="badge @(issue.RenewalCount >= 2 ? "bg-danger" : "bg-primary")">
+                                                @issue.RenewalCount / 2
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>-</span>
+                                        }
+                                    </td>
+
+                                    <!-- REQUEST DATE -->
+                                    <td>
+                                        @request.RequestDate.ToString("dd MMM yyyy")
+                                        <br />
+                                        <small class="text-muted">
+                                            @request.RequestDate.ToString("hh:mm tt")
+                                        </small>
+                                    </td>
+
+                                    <!-- STATUS -->
+                                    <td>
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                        }
+                                        else if (request.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success">Approved</span>
+                                        }
+                                        else if (request.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger">Rejected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @request.Status
+                                            </span>
+                                        }
+
+                                        @if (request.ReviewedDate != null)
+                                        {
+                                            <br />
+                                            <small class="text-muted">
+                                                @request.ReviewedDate.Value.ToString("dd MMM yyyy")
+                                            </small>
+                                        }
+                                    </td>
+
+                                    <!-- ADMIN ACTIONS -->
+                                    <td>
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <!-- APPROVE FORM -->
+                                            @if (canApprove)
+                                            {
+                                                <form action="@Url.Action("Approve", "RenewalRequest", new { area = "Admin" })"
+                                                      method="post"
+                                                      class="d-inline">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="id"
+                                                           value="@request.RenewalRequestId" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success mb-1"
+                                                            onclick="return confirm('Are you sure you want to APPROVE this renewal? The due date will be extended by 14 days.');">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Approve
+                                                    </button>
+
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <div class="small text-danger mb-2">
+                                                    This request cannot be approved because
+                                                    the book is returned, overdue, unavailable,
+                                                    or the renewal limit has been reached.
+                                                </div>
+                                            }
+
+                                            <!-- REJECT TOGGLE BUTTON -->
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger mb-1"
+                                                    data-bs-toggle="collapse"
+                                                    data-bs-target="#reject-@request.RenewalRequestId"
+                                                    aria-expanded="false"
+                                                    aria-controls="reject-@request.RenewalRequestId">
+                                                <i class="bi bi-x-circle me-1"></i>
+                                                Reject
+                                            </button>
+
+                                            <!-- REJECTION FORM -->
+                                            <div class="collapse mt-2"
+                                                 id="reject-@request.RenewalRequestId">
+
+                                                <div class="card card-body bg-light p-2">
+
+                                                    <form action="@Url.Action("Reject", "RenewalRequest", new { area = "Admin" })"
+                                                          method="post">
+
+                                                        @Html.AntiForgeryToken()
+
+                                                        <input type="hidden"
+                                                               name="id"
+                                                               value="@request.RenewalRequestId" />
+
+                                                        <label class="form-label small fw-semibold">
+                                                            Rejection Remark
+                                                        </label>
+
+                                                        <textarea name="remark"
+                                                                  class="form-control form-control-sm mb-2"
+                                                                  rows="2"
+                                                                  maxlength="500"
+                                                                  placeholder="Enter reason for rejection (optional)"></textarea>
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-danger w-100"
+                                                                onclick="return confirm('Are you sure you want to REJECT this renewal request?');">
+                                                            <i class="bi bi-x-circle me-1"></i>
+                                                            Confirm Rejection
+                                                        </button>
+
+                                                    </form>
+
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="small text-muted">
+                                                @(request.Status == "Approved"
+                                                    ? "Renewal reviewed"
+                                                    : "Request reviewed")
+                                            </div>
+                                        }
+
+                                        <!-- ADMIN REMARK -->
+                                        @if (!string.IsNullOrWhiteSpace(request.AdminRemark))
+                                        {
+                                            <div class="small text-muted mt-2">
+                                                <strong>Remark:</strong>
+                                                @request.AdminRemark
+                                            </div>
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>

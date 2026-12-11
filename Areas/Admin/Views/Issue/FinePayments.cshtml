@@ -1,0 +1,66 @@
+﻿@model IEnumerable<SmartLibrary.Models.Issue>
+
+@{
+    ViewData["Title"] = "Fine Payments";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <h2 class="mb-4">Fine Payments — Pay at Library</h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No pending library fine payments.
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Return Date</th>
+                        <th>Overdue Days</th>
+                        <th>Fine</th>
+                        <th>Payment</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var issue in Model)
+                    {
+                        <tr>
+                            <td>@(issue.LibraryUser?.FullName ?? "Unknown")</td>
+                            <td>@(issue.Book?.Title ?? "Unknown")</td>
+                            <td>@issue.ReturnDate?.ToString("dd MMM yyyy")</td>
+                            <td>@issue.OverdueDays</td>
+                            <td>₹@issue.OverdueFine.ToString("0.00")</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    Pay at Library
+                                </span>
+                            </td>
+                            <td>
+                                <form action="/Admin/Issue/ConfirmFinePaid" method="post" onsubmit="return confirm('Did you receive the fine at the library counter?');"> @Html.AntiForgeryToken() <input type="hidden" name="issueId" value="@issue.IssueId" /> <button type="submit" class="btn btn-success btn-sm"> Confirm Fine Paid </button> </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+</div>

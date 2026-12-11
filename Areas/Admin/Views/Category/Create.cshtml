@@ -1,0 +1,190 @@
+﻿@model SmartLibrary.Models.Category
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Add Category";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-tags-fill me-2"></i>
+                Add Category
+            </h3>
+
+            <p class="text-muted mb-0">
+                Add a new category to the library
+            </p>
+        </div>
+
+        <!-- BACK -->
+        <a href="/Admin/Category/Index"
+           class="btn btn-outline-secondary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Categories
+
+        </a>
+
+    </div>
+
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show"
+             role="alert">
+
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+
+        </div>
+    }
+
+
+    <!-- FORM CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <form action="/Admin/Category/Create"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- VALIDATION SUMMARY -->
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+
+                <!-- CATEGORY NAME -->
+                <div class="mb-4">
+
+                    <label asp-for="CategoryName"
+                           class="form-label fw-semibold">
+
+                        Category Name
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="CategoryName"
+                           name="CategoryName"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Enter category name"
+                           autocomplete="off"
+                           autofocus />
+
+                    <span asp-validation-for="CategoryName"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="mb-4">
+
+                    <label asp-for="Description"
+                           class="form-label fw-semibold">
+
+                        Description
+                        <span class="text-muted fw-normal">
+                            (Optional)
+                        </span>
+
+                    </label>
+
+                    <textarea id="Description"
+                              name="Description"
+                              class="form-control"
+                              rows="5"
+                              maxlength="500"
+                              placeholder="Enter category description"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- ACTIVE STATUS -->
+                <div class="form-check form-switch mb-4">
+
+                    <input type="checkbox"
+                           id="IsActive"
+                           name="IsActive"
+                           value="true"
+                           class="form-check-input"
+                           checked />
+
+                    <label asp-for="IsActive"
+                           class="form-check-label">
+
+                        Active Category
+
+                    </label>
+
+                    <div class="form-text">
+                        Active categories can be selected when adding books.
+                    </div>
+
+                </div>
+
+
+                <!-- BUTTONS -->
+                <div class="d-flex gap-2">
+
+                    <!-- ADD -->
+                    <button type="submit"
+                            class="btn btn-primary"
+                            style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                        <i class="bi bi-check-circle me-1"></i>
+                        Add Category
+
+                    </button>
+
+
+                    <!-- CANCEL -->
+                    <a href="/Admin/Category/Index"
+                       class="btn btn-outline-secondary"
+                       style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

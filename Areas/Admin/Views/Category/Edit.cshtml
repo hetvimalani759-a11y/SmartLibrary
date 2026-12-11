@@ -1,0 +1,171 @@
+﻿@model SmartLibrary.Models.Category
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Edit Category";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square me-2"></i>
+                Edit Category
+            </h2>
+
+            <p class="text-muted mb-0">
+                Update category information
+            </p>
+        </div>
+
+        <!-- BACK -->
+        <a href="/Admin/Category/Index"
+           class="btn btn-secondary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Categories
+
+        </a>
+
+    </div>
+
+
+    <!-- EDIT CATEGORY CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <form action="/Admin/Category/Edit"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- CATEGORY ID -->
+                <input type="hidden"
+                       id="CategoryId"
+                       name="CategoryId"
+                       value="@Model.CategoryId" />
+
+
+                <!-- VALIDATION SUMMARY -->
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3">
+                </div>
+
+
+                <!-- CATEGORY NAME -->
+                <div class="mb-4">
+
+                    <label for="CategoryName"
+                           class="form-label fw-semibold">
+
+                        Category Name
+                        <span class="text-danger">*</span>
+
+                    </label>
+
+                    <input type="text"
+                           id="CategoryName"
+                           name="CategoryName"
+                           class="form-control"
+                           value="@Model.CategoryName"
+                           maxlength="100"
+                           autocomplete="off" />
+
+                    <span asp-validation-for="CategoryName"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- DESCRIPTION -->
+                <div class="mb-4">
+
+                    <label for="Description"
+                           class="form-label fw-semibold">
+
+                        Description
+
+                    </label>
+
+                    <textarea id="Description"
+                              name="Description"
+                              class="form-control"
+                              rows="5"
+                              maxlength="500">@Model.Description</textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger">
+                    </span>
+
+                </div>
+
+
+                <!-- STATUS -->
+                <div class="form-check mb-4">
+
+                    <input type="checkbox"
+                           id="IsActive"
+                           name="IsActive"
+                           value="true"
+                           class="form-check-input"
+                           @(Model.IsActive ? "checked" : "") />
+
+                    <input type="hidden"
+                           name="IsActive"
+                           value="false" />
+
+                    <label for="IsActive"
+                           class="form-check-label fw-semibold">
+
+                        Active Category
+
+                    </label>
+
+                    <div class="form-text">
+                        Active categories can be selected when adding books.
+                    </div>
+
+                </div>
+
+
+                <!-- SAVE -->
+                <button type="submit"
+                        class="btn btn-primary"
+                        style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+
+                </button>
+
+
+                <!-- CANCEL -->
+                <a href="/Admin/Category/Index"
+                   class="btn btn-secondary ms-2"
+                   style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                    Cancel
+
+                </a>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+}

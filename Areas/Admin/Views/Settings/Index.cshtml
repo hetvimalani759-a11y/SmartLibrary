@@ -1,0 +1,135 @@
+﻿@model SmartLibrary.Areas.Admin.Controllers.SettingsViewModel
+
+@{
+Layout = "~/Views/Shared/_AdminLayout.cshtml";
+ViewData["Title"] = "Library Settings";
+}
+
+<div class="container-fluid py-3">
+
+<!-- PAGE HEADING -->
+<div class="mb-4">
+    <h2 class="fw-bold">
+        <i class="bi bi-gear me-2"></i>Library Settings
+    </h2>
+    <p class="text-muted">Manage library information and preferences.</p>
+</div>
+
+<!-- SUCCESS MESSAGE -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                aria-label="Close"></button>
+    </div>
+}
+
+<!-- SETTINGS FORM -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3">
+        <h5 class="mb-0">General Settings</h5>
+    </div>
+
+    <div class="card-body p-4">
+
+        <form asp-area="Admin"
+              asp-controller="Settings"
+              asp-action="Index"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger mb-3"></div>
+
+            <!-- GENERAL INFORMATION -->
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-building me-2"></i>Library Information
+            </h6>
+
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-6">
+                    <label asp-for="LibraryName" class="form-label">
+                        Library Name
+                    </label>
+
+                    <input asp-for="LibraryName"
+                           class="form-control"
+                           placeholder="Enter library name"
+                           required
+                           maxlength="100" />
+
+                    <span asp-validation-for="LibraryName"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LibraryEmail" class="form-label">
+                        Library Email
+                    </label>
+
+                    <input asp-for="LibraryEmail"
+                           type="email"
+                           class="form-control"
+                           placeholder="Enter library email"
+                           required
+                           maxlength="150" />
+
+                    <span asp-validation-for="LibraryEmail"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="LibraryPhone" class="form-label">
+                        Contact Number
+                    </label>
+
+                    <input asp-for="LibraryPhone"
+                           type="tel"
+                           class="form-control"
+                           placeholder="Enter 10-digit phone number"
+                           maxlength="10"
+                           pattern="[0-9]{10}"
+                           title="Please enter exactly 10 digits."
+                           required />
+
+                    <span asp-validation-for="LibraryPhone"
+                          class="text-danger small"></span>
+                </div>
+
+            </div>
+
+            <hr />
+
+          
+          
+           
+            <!-- BUTTONS -->
+            <div class="d-flex gap-2 justify-content-end">
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i>Save Settings
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

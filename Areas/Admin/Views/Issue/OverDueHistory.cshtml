@@ -1,0 +1,135 @@
+﻿
+@model IEnumerable<SmartLibrary.Models.Issue>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Overdue History";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-1">Overdue History</h3>
+            <p class="text-muted mb-0">Overdue books and fine payment records</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/Admin/Issue/Index" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i> Issued Books
+            </a>
+            <a href="/Admin/Dashboard/Index" class="btn btn-outline-primary">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @{
+        var overdueCount = Model?.Count() ?? 0;
+        var totalFine = Model?.Sum(i => i.OverdueFine) ?? 0m;
+        var pendingFine = Model?.Where(i => i.OverdueFine > 0 && i.FinePaymentStatus != "Paid")
+            .Sum(i => i.OverdueFine) ?? 0m;
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <div class="text-muted">Overdue Records</div>
+                <h3 class="fw-bold mb-0">@overdueCount</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <div class="text-muted">Total Recorded Fine</div>
+                <h3 class="fw-bold mb-0">₹@totalFine.ToString("N2")</h3>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 p-3 h-100">
+                <div class="text-muted">Unpaid Recorded Fine</div>
+                <h3 class="fw-bold text-danger mb-0">₹@pendingFine.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm p-3">
+        @if (Model == null || !Model.Any())
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-check-circle text-success" style="font-size:48px"></i>
+                <h5 class="mt-3">No overdue records found</h5>
+                <p class="text-muted mb-0">Overdue books will appear here.</p>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Book</th>
+                            <th>Member</th>
+                            <th>Issue Date</th>
+                            <th>Due Date</th>
+                            <th>Return Date</th>
+                            <th>Overdue Days</th>
+                            <th>Fine</th>
+                            <th>Payment Status</th>
+                            <th>Payment Method</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var issue in Model)
+                        {
+                            var overdueDays = issue.ReturnDate.HasValue
+                                ? Math.Max(0, (issue.ReturnDate.Value.Date - issue.DueDate.Date).Days)
+                                : Math.Max(0, (DateTime.Today - issue.DueDate.Date).Days);
+
+                            var displayedFine = issue.ReturnDate.HasValue
+                                ? issue.OverdueFine
+                                : overdueDays * 10m;
+
+                            var paymentStatus = displayedFine <= 0
+                                ? "NotRequired"
+                                : (issue.FinePaymentStatus ?? "Pending");
+
+                            <tr>
+                                <td>@(issue.Book?.Title ?? "-")</td>
+                                <td>@(issue.LibraryUser?.FullName ?? "-")</td>
+                                <td>@issue.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@issue.DueDate.ToString("dd MMM yyyy")</td>
+                                <td>@(issue.ReturnDate?.ToString("dd MMM yyyy") ?? "Not returned")</td>
+                                <td>
+                                    <span class="badge bg-danger">@overdueDays days</span>
+                                </td>
+                                <td class="fw-semibold">₹@displayedFine.ToString("N2")</td>
+                                <td>
+                                    @if (paymentStatus == "Paid")
+                                    {
+                                        <span class="badge bg-success">Paid</span>
+                                    }
+                                    else if (paymentStatus == "PayAtLibrary")
+                                    {
+                                        <span class="badge bg-info text-dark">Pay at Library</span>
+                                    }
+                                    else if (displayedFine > 0)
+                                    {
+                                        <span class="badge bg-warning text-dark">@paymentStatus</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Not Required</span>
+                                    }
+                                </td>
+                                <td>@(issue.FinePaymentMethod ?? "-")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,277 @@
+@model SmartLibrary.Models.Book
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Book Details";
+}
+
+<div class="page-header">
+
+    <div>
+        <h2>
+            <i class="bi bi-book me-2"></i>
+            Book Details
+        </h2>
+
+        <p>
+            Detailed information about the book
+        </p>
+    </div>
+
+    <a href="/Admin/Book/Index"
+   class="btn btn-primary"
+   style="display:inline-block !important;
+          position:relative !important;
+          z-index:999999 !important;
+          pointer-events:auto !important;
+          cursor:pointer !important;">
+    <i class="bi bi-arrow-left"></i>
+    Back to Books
+</a>
+
+</div>
+
+
+<div class="category-card">
+
+    <div class="row g-4">
+
+        <!-- ========================= -->
+        <!-- BOOK COVER -->
+        <!-- ========================= -->
+
+        <div class="col-md-4">
+
+            <div class="text-center">
+
+                @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+                {
+                    <img src="@Model.CoverImage"
+                         alt="@Model.Title"
+                         class="img-fluid rounded shadow-sm"
+                         style="
+                            width:280px;
+                            height:380px;
+                            object-fit:cover;
+                         "
+                         onerror="this.style.display='none'; document.getElementById('coverFallback').style.display='flex';" />
+
+                    <div id="coverFallback"
+                         class="align-items-center justify-content-center bg-light border rounded"
+                         style="
+                            width:280px;
+                            height:380px;
+                            display:none;
+                            margin:auto;
+                         ">
+
+                        <div class="text-muted">
+                            <i class="bi bi-image fs-1"></i>
+                            <div>Image unavailable</div>
+                        </div>
+
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex align-items-center justify-content-center bg-light border rounded mx-auto"
+                         style="
+                            width:280px;
+                            height:380px;
+                         ">
+
+                        <div class="text-muted text-center">
+
+                            <i class="bi bi-book fs-1"></i>
+
+                            <div class="mt-2">
+                                No Cover Image
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- BOOK INFORMATION -->
+        <!-- ========================= -->
+
+        <div class="col-md-8">
+
+            <h3 class="mb-4">
+                @Model.Title
+            </h3>
+
+
+            <dl class="row">
+
+                <!-- AUTHOR -->
+
+                <dt class="col-sm-4">
+                    Author
+                </dt>
+
+                <dd class="col-sm-8">
+                    @(Model.Author?.Name ?? "—")
+                </dd>
+
+
+                <!-- CATEGORY -->
+
+                <dt class="col-sm-4">
+                    Category
+                </dt>
+
+                <dd class="col-sm-8">
+                    @(Model.Category?.CategoryName ?? "—")
+                </dd>
+
+
+                <!-- ISBN -->
+
+                <dt class="col-sm-4">
+                    ISBN
+                </dt>
+
+                <dd class="col-sm-8">
+                    @(Model.ISBN ?? "—")
+                </dd>
+
+
+                <!-- PUBLISHER -->
+
+                <dt class="col-sm-4">
+                    Publisher
+                </dt>
+
+                <dd class="col-sm-8">
+                    @(Model.Publisher ?? "—")
+                </dd>
+
+
+                <!-- PUBLICATION YEAR -->
+
+                <dt class="col-sm-4">
+                    Publication Year
+                </dt>
+
+                <dd class="col-sm-8">
+                    @Model.PublicationYear
+                </dd>
+
+
+                <!-- LANGUAGE -->
+
+                <dt class="col-sm-4">
+                    Language
+                </dt>
+
+                <dd class="col-sm-8">
+                    @(Model.Language ?? "—")
+                </dd>
+
+
+                <!-- TOTAL COPIES -->
+
+                <dt class="col-sm-4">
+                    Total Copies
+                </dt>
+
+                <dd class="col-sm-8">
+                    @Model.TotalCopies
+                </dd>
+
+
+                <!-- AVAILABLE COPIES -->
+
+                <dt class="col-sm-4">
+                    Available Copies
+                </dt>
+
+                <dd class="col-sm-8">
+                    @Model.AvailableCopies
+                </dd>
+
+
+                <!-- STATUS -->
+
+                <dt class="col-sm-4">
+                    Status
+                </dt>
+
+                <dd class="col-sm-8">
+
+                    @if (Model.IsActive)
+                    {
+                        <span class="badge bg-success">
+                            Active
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-secondary">
+                            Inactive
+                        </span>
+                    }
+
+                </dd>
+
+
+            </dl>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- DESCRIPTION -->
+    <!-- ========================= -->
+
+    <hr class="my-4" />
+
+    <h5 class="fw-bold mb-3">
+
+        <i class="bi bi-card-text me-2"></i>
+
+        Description
+
+    </h5>
+
+    <div class="text-muted">
+
+        @(string.IsNullOrWhiteSpace(Model.Description)
+            ? "No description available."
+            : Model.Description)
+
+    </div>
+
+
+    <!-- ========================= -->
+    <!-- COVER IMAGE URL -->
+    <!-- ========================= -->
+
+    @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+    {
+        <div class="mt-4">
+
+            <h6 class="fw-bold">
+                <i class="bi bi-link-45deg me-1"></i>
+                Cover Image URL
+            </h6>
+
+            <div class="text-muted text-break">
+                @Model.CoverImage
+            </div>
+
+        </div>
+    }
+
+
+</div>

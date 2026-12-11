@@ -1,0 +1,260 @@
+﻿@{
+Layout = null;
+ViewData["Title"] = "Admin Login";
+}
+
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="utf-8" /> <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+<title>Admin Login - SmartLibrary</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+      rel="stylesheet" />
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+<link rel="stylesheet"
+      href="~/css/admin.css"
+      asp-append-version="true" />
+
+<style>
+    .login-submit:disabled {
+        cursor: not-allowed;
+        opacity: 0.55;
+    }
+
+    .forgot-link {
+        color: #2459a9;
+        text-decoration: none;
+    }
+
+    .forgot-link:hover {
+        text-decoration: underline;
+    }
+</style>
+
+</head>
+
+<body class="admin-body">
+
+<div class="container-fluid py-5">
+    <div class="d-flex justify-content-center align-items-center"
+         style="min-height:70vh;">
+
+        <div class="card shadow-sm"
+             style="max-width:920px; width:100%; border-radius:16px; overflow:hidden;">
+
+            <div class="row g-0">
+
+                <!-- LEFT SIDE -->
+                <div class="col-md-6 d-none d-md-flex align-items-center"
+                     style="background:linear-gradient(135deg,#f0f6ff,#eef4ff); padding:40px;">
+
+                    <div style="width:100%; padding:10px;">
+
+                        <div class="logo" style="margin-bottom:18px;">
+                            <i class="bi bi-book-half"></i>
+                            <span>SmartLibrary</span>
+                        </div>
+
+                        <h3 style="color:#172554; margin-bottom:12px;">
+                            Welcome back, Librarian
+                        </h3>
+
+                        <p class="text-muted" style="line-height:1.45;">
+                            Manage books, members and transactions from
+                            a single place. Secure admin access is
+                            required to continue.
+                        </p>
+
+                        <div style="margin-top:24px; display:flex; gap:12px; flex-wrap:wrap;">
+                            <span class="badge bg-primary">📚 Books</span>
+                            <span class="badge bg-success">👥 Members</span>
+                            <span class="badge bg-warning text-dark">🔁 Issue/Return</span>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE -->
+                <div class="col-md-6 p-4">
+
+                    <div class="p-3" style="max-width:420px; margin:0 auto;">
+
+                        <h4 class="mb-2">Admin Sign In</h4>
+
+                        <p class="text-muted mb-4">
+                            Sign in with your administrator account
+                            to access the SmartLibrary dashboard.
+                        </p>
+
+                        @if (TempData["RegistrationSuccess"] != null)
+                        {
+                            <div class="alert alert-success" role="alert">
+                                @TempData["RegistrationSuccess"]
+                            </div>
+                        }
+
+                    
+
+                        @if (TempData["Error"] != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @TempData["Error"]
+                            </div>
+                        }
+
+                        @if (ViewBag.Error != null)
+                        {
+                            <div class="alert alert-danger" role="alert">
+                                @ViewBag.Error
+                            </div>
+                        }
+
+                        <!-- LOGIN FORM -->
+                        <form asp-area="Admin"
+                              asp-controller="Account"
+                              asp-action="Login"
+                              method="post"
+                              id="loginForm">
+
+                            @Html.AntiForgeryToken()
+
+                            <!-- EMAIL -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    Email
+                                </label>
+
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="bi bi-envelope"></i>
+                                    </span>
+
+                                    <input type="email"
+                                           id="email"
+                                           name="email"
+                                           class="form-control border-start-0"
+                                           placeholder="name@domain.com"
+                                           autocomplete="username"
+                                           required />
+                                </div>
+                            </div>
+
+                            <!-- PASSWORD -->
+                            <div class="mb-3">
+                                <label for="passwordInput" class="form-label">
+                                    Password
+                                </label>
+
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="bi bi-lock"></i>
+                                    </span>
+
+                                    <input id="passwordInput"
+                                           type="password"
+                                           name="password"
+                                           class="form-control border-start-0"
+                                           placeholder="Enter your password"
+                                           autocomplete="current-password"
+                                           required />
+
+                                    <button type="button"
+                                            id="togglePwd"
+                                            class="btn btn-outline-secondary"
+                                            aria-label="Show password">
+                                        <i id="pwdIcon" class="bi bi-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- REMEMBER ME / FORGOT PASSWORD -->
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                <div>
+                                    <input type="checkbox"
+                                           id="remember"
+                                           name="remember"
+                                           value="true" />
+
+                                    <label for="remember" class="small text-muted">
+                                        Remember me
+                                    </label>
+                                </div>
+
+                              <a asp-area="Admin"
+   asp-controller="Account"
+   asp-action="ForgotPassword"
+   class="forgot-link">
+    Forgot password?
+</a>
+                            </div>
+
+                            <!-- LOGIN BUTTON -->
+                            <div class="d-grid">
+                                    <button type="submit"
+                                            id="loginButton"
+                                            class="btn btn-primary btn-lg login-submit"
+                                            disabled>
+                                        <i class="bi bi-box-arrow-in-right me-2"></i>
+                                        Sign In
+                                    </button>
+                            </div>
+
+                           
+                            @* <!-- REGISTER -->
+                            <div class="text-center mt-4 small text-muted">
+                                Need an account?
+                                <a asp-area="Admin"
+                                   asp-controller="Account"
+                                   asp-action="Register">
+                                    Create one
+                                </a>
+                            </div> *@
+
+                        </form>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PASSWORD SHOW / HIDE AND REMEMBER ME -->
+<script>
+    const passwordInput = document.getElementById("passwordInput");
+    const togglePwd = document.getElementById("togglePwd");
+    const pwdIcon = document.getElementById("pwdIcon");
+
+    if (passwordInput && togglePwd && pwdIcon) {
+        togglePwd.addEventListener("click", function () {
+            if (passwordInput.type === "password") {
+                passwordInput.type = "text";
+                pwdIcon.className = "bi bi-eye-slash";
+                togglePwd.setAttribute("aria-label", "Hide password");
+            } else {
+                passwordInput.type = "password";
+                pwdIcon.className = "bi bi-eye";
+                togglePwd.setAttribute("aria-label", "Show password");
+            }
+        });
+    }
+
+            const rememberCheckbox = document.getElementById("remember");
+            const loginButton = document.getElementById("loginButton");
+
+            function updateLoginButton() {
+                loginButton.disabled = !rememberCheckbox.checked;
+            }
+
+            rememberCheckbox.addEventListener("change", updateLoginButton);
+
+            updateLoginButton();
+</script>
+
+</body> </html>

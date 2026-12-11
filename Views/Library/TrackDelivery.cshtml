@@ -1,0 +1,244 @@
+﻿@model SmartLibrary.Models.BorrowRequest
+@using SmartLibrary.Models
+
+@{
+    ViewData["Title"] = "Track Delivery";
+
+    var delivery = ViewBag.Delivery as Delivery;
+    var status = delivery?.DeliveryStatus ?? "Pending";
+
+    var steps = new[]
+    {
+        new { Status = "Approved", Title = "Request Approved",
+              Description = "Your borrow request has been approved." },
+
+        new { Status = "Assigned", Title = "Partner Assigned",
+              Description = "A delivery partner has been assigned." },
+
+        new { Status = "PickedUp", Title = "Book Picked Up",
+              Description = "The delivery partner has picked up your book." },
+
+        new { Status = "InTransit", Title = "In Transit",
+              Description = "Your book is on its way." },
+
+        new { Status = "OutForDelivery", Title = "Out for Delivery",
+              Description = "Your book is expected to arrive soon." },
+
+        new { Status = "Delivered", Title = "Delivered",
+              Description = "Your book has been delivered." }
+    };
+
+    var currentStep = status switch
+    {
+        "Pending" => 0,
+        "Assigned" => 1,
+        "PickedUp" => 2,
+        "InTransit" => 3,
+        "OutForDelivery" => 4,
+        "Delivered" => 5,
+        _ => -1
+    };
+
+    var isApproved = Model.Status == "Approved";
+}
+
+<style>
+    .tracking-container {
+        max-width: 850px;
+        margin: 35px auto;
+        padding: 25px;
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0,0,0,.08);
+    }
+
+    .tracking-header {
+        background: #173b65;
+        color: white;
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 25px;
+    }
+
+    .tracking-step {
+        display: flex;
+        gap: 18px;
+        position: relative;
+        padding-bottom: 28px;
+    }
+
+        .tracking-step:not(:last-child)::before {
+            content: "";
+            position: absolute;
+            left: 17px;
+            top: 36px;
+            height: calc(100% - 25px);
+            width: 3px;
+            background: #dee2e6;
+        }
+
+        .tracking-step.completed:not(:last-child)::before {
+            background: #198754;
+        }
+
+    .step-icon {
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9ecef;
+        color: #6c757d;
+        font-weight: bold;
+        z-index: 1;
+    }
+
+    .tracking-step.completed .step-icon {
+        background: #198754;
+        color: white;
+    }
+
+    .tracking-step.current .step-icon {
+        background: #0d6efd;
+        color: white;
+        box-shadow: 0 0 0 5px #dbeafe;
+    }
+
+    .step-content h6 {
+        margin: 5px 0;
+        font-weight: 700;
+    }
+
+    .step-content p {
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .info-card {
+        background: #f8f9fa;
+        padding: 18px;
+        border-radius: 10px;
+        margin-bottom: 22px;
+    }
+</style>
+
+<div class="container">
+    <div class="tracking-container">
+
+        <div class="tracking-header">
+            <h2>📦 Track Your Delivery</h2>
+            <p class="mb-1">Request #@Model.BorrowRequestId</p>
+            <h5 class="mb-0">@Model.Book?.Title</h5>
+        </div>
+
+        <div class="info-card">
+            <h5>Delivery Details</h5>
+            <hr />
+
+            <p>
+                <strong>Request Status:</strong>
+                <span class="badge bg-success">
+                    @Model.Status
+                </span>
+            </p>
+
+            <p>
+                <strong>Delivery Status:</strong>
+                <span class="badge bg-primary">
+                    @(delivery?.DeliveryStatus ?? "Awaiting delivery record")
+                </span>
+            </p>
+
+            <p>
+                <strong>Delivery Address:</strong>
+                @(delivery?.DeliveryAddress ?? Model.DeliveryAddress ?? "Not available")
+            </p>
+
+            <p>
+                <strong>Delivery Area:</strong>
+                @(delivery?.DeliveryArea ?? Model.DeliveryArea?.AreaName ?? "Not available")
+            </p>
+
+            <p>
+                <strong>Delivery Partner:</strong>
+                @(delivery?.DeliveryPerson?.FullName ?? "Not assigned yet")
+            </p>
+
+            <p>
+                <strong>Delivery Charge:</strong>
+                ₹@Model.DeliveryCharge.ToString("0.00")
+            </p>
+
+            @if (delivery?.AssignedAt != null)
+            {
+                <p>
+                    <strong>Assigned At:</strong>
+                    @delivery.AssignedAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                </p>
+            }
+
+            @if (delivery?.PickedUpAt != null)
+            {
+                <p>
+                    <strong>Picked Up At:</strong>
+                    @delivery.PickedUpAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                </p>
+            }
+
+            @if (delivery?.DeliveredAt != null)
+            {
+                <p>
+                    <strong>Delivered At:</strong>
+                    @delivery.DeliveredAt.Value.ToString("dd MMM yyyy, hh:mm tt")
+                </p>
+            }
+        </div>
+
+        <h4 class="mb-4">Delivery Tracking</h4>
+
+        @if (!isApproved)
+        {
+            <div class="alert alert-info">
+                Your request is currently <strong>@Model.Status</strong>.
+                Tracking will progress after admin approval.
+            </div>
+        }
+
+        @foreach (var step in steps)
+        {
+            var stepIndex = Array.IndexOf(steps, step);
+            var completed = isApproved && currentStep >= stepIndex;
+            var current = isApproved && currentStep == stepIndex;
+
+            <div class="tracking-step
+                @(completed ? "completed" : "")
+                @(current ? "current" : "")">
+
+                <div class="step-icon">
+                    @(completed ? "✓" : (stepIndex + 1).ToString())
+                </div>
+
+                <div class="step-content">
+                    <h6>@step.Title</h6>
+                    <p>@step.Description</p>
+
+                    @if (current)
+                    {
+                        <span class="badge bg-primary mt-2">
+                            Current Status
+                        </span>
+                    }
+                </div>
+            </div>
+        }
+
+        <a asp-controller="Library"
+           asp-action="MyBorrowRequests"
+           class="btn btn-outline-secondary">
+            ← Back to My Borrow Requests
+        </a>
+
+    </div>
+</div>

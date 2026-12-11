@@ -1,0 +1,250 @@
+﻿
+@model SmartLibrary.Models.DeliveryPerson
+
+@{
+    ViewData["Title"] = "Add Delivery Person";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-xl-7 col-lg-8 col-md-10">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white py-3">
+                    <h4 class="mb-0">
+                        <i class="bi bi-person-plus-fill me-2"></i>
+                        Add Delivery Person
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger alert-dismissible fade show"
+                             role="alert">
+                            <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                            @ViewBag.Error
+
+                            <button type="button"
+                                    class="btn-close"
+                                    data-bs-dismiss="alert"
+                                    aria-label="Close"></button>
+                        </div>
+                    }
+
+                    <form action="/Admin/DeliveryPerson/Create"
+                          method="post"
+                          id="deliveryPersonForm">
+
+                        @Html.AntiForgeryToken()
+
+                        <div class="mb-3">
+                            <label for="FullName" class="form-label fw-semibold">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="text"
+                                   id="FullName"
+                                   name="fullName"
+                                   class="form-control"
+                                   placeholder="Enter full name"
+                                   minlength="2"
+                                   maxlength="100"
+                                   pattern="[A-Za-z ]+"
+                                   title="Use English letters and spaces only."
+                                   autocomplete="name"
+                                   required />
+
+                            <div class="form-text">
+                                Enter 2–100 characters using English letters and spaces.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Email" class="form-label fw-semibold">
+                                Email Address <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="email"
+                                   id="Email"
+                                   name="email"
+                                   class="form-control"
+                                   placeholder="example@email.com"
+                                   maxlength="150"
+                                   autocomplete="email"
+                                   required />
+
+                            <div class="form-text">
+                                Enter a valid email address.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Phone" class="form-label fw-semibold">
+                                Phone Number <span class="text-danger">*</span>
+                            </label>
+
+                            <input type="tel"
+                                   id="Phone"
+                                   name="phone"
+                                   class="form-control"
+                                   placeholder="Enter phone number"
+                                   minlength="7"
+                                   maxlength="20"
+                                   pattern="(?=(?:.*[0-9]){7,})[0-9+\-() ]{7,20}"
+                                   title="Enter a valid phone number with at least 7 digits."
+                                   autocomplete="tel"
+                                   required />
+
+                            <div class="form-text">
+                                Enter at least 7 digits. Spaces, +, brackets and hyphens are allowed.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="Password" class="form-label fw-semibold">
+                                Password <span class="text-danger">*</span>
+                            </label>
+
+                            <div class="input-group">
+                                <input type="password"
+                                       id="Password"
+                                       name="password"
+                                       class="form-control"
+                                       placeholder="Create password"
+                                       minlength="8"
+                                       maxlength="100"
+                                       autocomplete="new-password"
+                                       required />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="togglePassword">
+                                    Show
+                                </button>
+                            </div>
+
+                            <div class="form-text">
+                                Password must contain 8–100 characters.
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="ConfirmPassword"
+                                   class="form-label fw-semibold">
+                                Confirm Password <span class="text-danger">*</span>
+                            </label>
+
+                            <div class="input-group">
+                                <input type="password"
+                                       id="ConfirmPassword"
+                                       name="confirmPassword"
+                                       class="form-control"
+                                       placeholder="Re-enter password"
+                                       minlength="8"
+                                       maxlength="100"
+                                       autocomplete="new-password"
+                                       required />
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        id="toggleConfirmPassword">
+                                    Show
+                                </button>
+                            </div>
+
+                            <div id="passwordMessage"
+                                 class="small mt-2"
+                                 aria-live="polite"></div>
+                        </div>
+
+                        <div class="d-flex justify-content-between gap-2">
+                            <a href="/Admin/DeliveryPerson/Index"
+                               class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>
+                                Back
+                            </a>
+
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    id="submitButton">
+                                <i class="bi bi-person-check-fill me-1"></i>
+                                Create Delivery Person
+                            </button>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const form = document.getElementById("deliveryPersonForm");
+        const password = document.getElementById("Password");
+        const confirmPassword = document.getElementById("ConfirmPassword");
+        const passwordMessage = document.getElementById("passwordMessage");
+        const submitButton = document.getElementById("submitButton");
+
+        function toggleVisibility(inputId, buttonId) {
+            const input = document.getElementById(inputId);
+            const button = document.getElementById(buttonId);
+
+            button.addEventListener("click", function () {
+                if (input.type === "password") {
+                    input.type = "text";
+                    button.textContent = "Hide";
+                } else {
+                    input.type = "password";
+                    button.textContent = "Show";
+                }
+            });
+        }
+
+        toggleVisibility("Password", "togglePassword");
+        toggleVisibility("ConfirmPassword", "toggleConfirmPassword");
+
+        function checkPasswords() {
+            if (confirmPassword.value.length === 0) {
+                passwordMessage.textContent = "";
+                confirmPassword.setCustomValidity("");
+                return true;
+            }
+
+            if (password.value !== confirmPassword.value) {
+                passwordMessage.textContent = "Passwords do not match.";
+                passwordMessage.className = "small mt-2 text-danger";
+                confirmPassword.setCustomValidity("Passwords do not match.");
+                return false;
+            }
+
+            passwordMessage.textContent = "Passwords match.";
+            passwordMessage.className = "small mt-2 text-success";
+            confirmPassword.setCustomValidity("");
+            return true;
+        }
+
+        password.addEventListener("input", checkPasswords);
+        confirmPassword.addEventListener("input", checkPasswords);
+
+        form.addEventListener("submit", function (event) {
+            if (!checkPasswords()) {
+                event.preventDefault();
+                confirmPassword.reportValidity();
+                return;
+            }
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                form.reportValidity();
+            }
+        });
+    </script>
+}

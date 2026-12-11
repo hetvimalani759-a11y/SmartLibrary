@@ -1,0 +1,196 @@
+﻿
+@model SmartLibrary.Models.LibraryUser
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Add Member";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-person-plus-fill me-2"></i>
+                Add New Member
+            </h2>
+            <p class="text-muted mb-0">Register a new library member</p>
+        </div>
+
+        <a href="/Admin/Member/Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Members
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-person-vcard me-2"></i>
+                Member Information
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            <form action="/Admin/Member/Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-4">
+                        <label for="FullName" class="form-label fw-semibold">
+                            Full Name <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               id="FullName"
+                               name="FullName"
+                               value="@Model?.FullName"
+                               class="form-control"
+                               maxlength="100"
+                               minlength="2"
+                               placeholder="Enter full name"
+                               autocomplete="name"
+                               required />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="Username" class="form-label fw-semibold">
+                            Username <span class="text-danger">*</span>
+                        </label>
+                        <input type="text"
+                               id="Username"
+                               name="Username"
+                               value="@Model?.Username"
+                               class="form-control"
+                               maxlength="50"
+                               minlength="4"
+                               placeholder="Choose a username"
+                               autocomplete="username"
+                               required />
+                        <span asp-validation-for="Username" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="Email" class="form-label fw-semibold">
+                            Email Address <span class="text-danger">*</span>
+                        </label>
+                        <input type="email"
+                               id="Email"
+                               name="Email"
+                               value="@Model?.Email"
+                               class="form-control"
+                               maxlength="150"
+                               placeholder="example@email.com"
+                               autocomplete="email"
+                               required />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="Phone" class="form-label fw-semibold">
+                            Mobile Number <span class="text-danger">*</span>
+                        </label>
+                        <input type="tel"
+                               id="Phone"
+                               name="Phone"
+                               value="@Model?.Phone"
+                               class="form-control"
+                               pattern="[0-9]{10}"
+                               maxlength="10"
+                               minlength="10"
+                               inputmode="numeric"
+                               placeholder="Enter 10-digit mobile number"
+                               autocomplete="tel"
+                               required />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="Password" class="form-label fw-semibold">
+                            Password <span class="text-danger">*</span>
+                        </label>
+                        <input type="password"
+                               id="Password"
+                               name="Password"
+                               class="form-control"
+                               minlength="8"
+                               maxlength="100"
+                               placeholder="Create a password"
+                               autocomplete="new-password"
+                               required />
+                        <div class="form-text">Use at least 8 characters.</div>
+                    </div>
+
+                    <div class="col-md-6 mb-4">
+                        <label for="ConfirmPassword" class="form-label fw-semibold">
+                            Confirm Password <span class="text-danger">*</span>
+                        </label>
+                        <input type="password"
+                               id="ConfirmPassword"
+                               name="ConfirmPassword"
+                               class="form-control"
+                               minlength="8"
+                               maxlength="100"
+                               placeholder="Re-enter password"
+                               autocomplete="new-password"
+                               required />
+                    </div>
+
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Password will be securely hashed before it is saved.
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        Create Member
+                    </button>
+
+                    <a href="/Admin/Member/Index" class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const password = document.getElementById("Password");
+            const confirmPassword = document.getElementById("ConfirmPassword");
+
+            function validatePasswords() {
+                if (confirmPassword.value !== password.value) {
+                    confirmPassword.setCustomValidity("Passwords do not match.");
+                } else {
+                    confirmPassword.setCustomValidity("");
+                }
+            }
+
+            password.addEventListener("input", validatePasswords);
+            confirmPassword.addEventListener("input", validatePasswords);
+        });
+    </script>
+}

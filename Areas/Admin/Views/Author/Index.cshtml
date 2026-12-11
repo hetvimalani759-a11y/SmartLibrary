@@ -1,0 +1,323 @@
+
+@model IEnumerable<SmartLibrary.Models.Author>
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Authors";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- PAGE HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h3 class="fw-bold mb-1">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                Authors
+            </h3>
+
+            <p class="text-muted mb-0">
+                Manage library authors
+            </p>
+        </div>
+
+        <!-- ADD AUTHOR -->
+        <a href="/Admin/Author/Create"
+           class="btn btn-primary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Author
+
+        </a>
+
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <!-- ERROR MESSAGE -->
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            @TempData["Error"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close">
+            </button>
+
+        </div>
+    }
+
+    <!-- AUTHOR CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body">
+
+            @if (Model == null || !Model.Any())
+            {
+                <!-- EMPTY STATE -->
+                <div class="text-center py-5">
+
+                    <i class="bi bi-person-lines-fill"
+                       style="font-size:48px; opacity:0.4;">
+                    </i>
+
+                    <h5 class="mt-3">
+                        No authors found
+                    </h5>
+
+                    <p class="text-muted">
+                        Add your first author using the button below.
+                    </p>
+
+                    <a href="/Admin/Author/Create"
+                       class="btn btn-primary"
+                       style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                        <i class="bi bi-plus-circle me-1"></i>
+                        Add First Author
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <!-- SEARCH -->
+                <div class="mb-4">
+
+                    <label for="authorSearch" class="form-label fw-semibold">
+                        Search Authors
+                    </label>
+
+                    <div class="input-group">
+
+                        <span class="input-group-text">
+                            <i class="bi bi-search"></i>
+                        </span>
+
+                        <input type="text"
+                               id="authorSearch"
+                               class="form-control"
+                               placeholder="Search by author name or biography..."
+                               autocomplete="off" />
+
+                        <button type="button"
+                                id="resetSearch"
+                                class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Reset
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+                <!-- AUTHOR TABLE -->
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Author Name</th>
+                                <th>Biography</th>
+                                <th>Created</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @{
+                                var number = 1;
+                            }
+
+                            @foreach (var author in Model)
+                            {
+                                <tr class="author-row"
+                                    data-name="@author.Name"
+                                    data-biography="@author.Biography">
+
+                                    <td>@number</td>
+
+                                    <td>
+                                        <strong>@author.Name</strong>
+                                    </td>
+
+                                    <td>
+                                        @if (!string.IsNullOrWhiteSpace(author.Biography))
+                                        {
+                                            @author.Biography
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">No biography</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @author.CreatedAt.ToString("yyyy-MM-dd")
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex justify-content-center gap-2">
+
+                                            <!-- EDIT -->
+                                            <a href="/Admin/Author/Edit/@author.AuthorId"
+                                               class="btn btn-sm btn-outline-primary"
+                                               title="Edit Author"
+                                               style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                <i class="bi bi-pencil"></i>
+
+                                            </a>
+
+                                            <!-- DETAILS -->
+                                            <a href="/Admin/Author/Details/@author.AuthorId"
+                                               class="btn btn-sm btn-outline-secondary"
+                                               title="View Details"
+                                               style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                <i class="bi bi-eye"></i>
+
+                                            </a>
+
+                                            <!-- DELETE -->
+                                            <form action="/Admin/Author/Delete/@author.AuthorId"
+                                                  method="post"
+                                                  style="display:inline; position:relative; z-index:99999; pointer-events:auto;">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        title="Delete Author"
+                                                        onclick="return confirm('Are you sure you want to delete this author?');"
+                                                        style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                                                    <i class="bi bi-trash"></i>
+
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+
+                                </tr>
+
+                                number++;
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- NO SEARCH RESULT -->
+                <div id="noSearchResult"
+                     class="text-center py-4"
+                     style="display:none;">
+
+                    <i class="bi bi-search"
+                       style="font-size:40px; opacity:0.4;">
+                    </i>
+
+                    <h5 class="mt-2">
+                        No matching author found
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Try searching with a different name or keyword.
+                    </p>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const searchInput = document.getElementById("authorSearch");
+            const resetButton = document.getElementById("resetSearch");
+            const rows = document.querySelectorAll(".author-row");
+            const noResult = document.getElementById("noSearchResult");
+
+            function filterAuthors() {
+
+                if (!searchInput) {
+                    return;
+                }
+
+                const search = searchInput.value.toLowerCase().trim();
+                let visible = 0;
+
+                rows.forEach(function (row) {
+
+                    const name = (row.dataset.name || "").toLowerCase();
+                    const biography = (row.dataset.biography || "").toLowerCase();
+
+                    if (name.includes(search) || biography.includes(search)) {
+                        row.style.display = "";
+                        visible++;
+                    } else {
+                        row.style.display = "none";
+                    }
+                });
+
+                if (noResult) {
+                    noResult.style.display = visible === 0 ? "block" : "none";
+                }
+            }
+
+            if (searchInput) {
+                searchInput.addEventListener("input", filterAuthors);
+            }
+
+            if (resetButton) {
+                resetButton.addEventListener("click", function () {
+
+                    searchInput.value = "";
+                    filterAuthors();
+                    searchInput.focus();
+
+                });
+            }
+
+        });
+    </script>
+
+}
+

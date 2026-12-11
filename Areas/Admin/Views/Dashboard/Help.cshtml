@@ -1,0 +1,35 @@
+@{
+	Layout = "~/Views/Shared/_AdminLayout.cshtml";
+	ViewData["Title"] = "Admin Help";
+}
+
+<div class="page-header">
+	<div>
+		<h2><i class="bi bi-question-circle me-2"></i> Admin Help</h2>
+		<p>Guidance for managing the admin panel features</p>
+	</div>
+	<div>
+		<a asp-area="Admin" asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Back to Dashboard</a>
+	</div>
+</div>
+
+<div class="category-card">
+	<h4>Books Management</h4>
+	<p>Use Books &gt; Add New Book to create books. Edit books to update stock. Deleting will mark the book inactive (soft-delete).</p>
+
+	<h4>Authors</h4>
+	<p>Add authors first and ensure they are active before assigning to books. Deleting is prevented when books reference the author.</p>
+
+	<h4>Categories</h4>
+	<p>Categories are used to organize books. Deleting is prevented when books reference the category.</p>
+
+	<h4>Issue / Return</h4>
+	<p>Issue a book to a member via Issues &gt; Issue Book. Book availability is decreased automatically. Use Return action to return book and restore availability.</p>
+
+	<h4>Members</h4>
+	<p>Manage members from the Members section. Only active members can be issued books.</p>
+
+	<h4>Profile</h4>
+	<p>Use the profile dropdown (top-right) to view/edit profile, change password or logout.</p>
+
+</div>

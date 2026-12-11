@@ -1,0 +1,763 @@
+﻿
+@using SmartLibrary.Models
+@using System
+@using System.Linq
+@model IEnumerable<Delivery>
+
+@{
+    Layout = null;
+    ViewData["Title"] = "Delivery Dashboard";
+
+    int totalDeliveries = ViewBag.TotalDeliveries ?? 0;
+    int pendingDeliveries = ViewBag.PendingDeliveries ?? 0;
+    int assignedDeliveries = ViewBag.AssignedDeliveries ?? 0;
+    int inProgressDeliveries = ViewBag.InProgressDeliveries ?? 0;
+    int completedDeliveries = ViewBag.CompletedDeliveries ?? 0;
+
+    string deliveryPersonName =
+        ViewBag.DeliveryPersonName ?? "Delivery Partner";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Delivery Dashboard - SmartLibrary</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+    <style>
+            body {
+                background: #f5f7fb;
+                color: #172554;
+            }
+
+            .delivery-page {
+                max-width: 1500px;
+                margin: 0 auto;
+                padding: 28px;
+            }
+
+            .delivery-topbar,
+            .delivery-brand,
+            .delivery-header,
+            .delivery-stat-top,
+            .delivery-section-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+
+            .delivery-topbar {
+                margin-bottom: 30px;
+            }
+
+            .delivery-brand {
+                justify-content: flex-start;
+            }
+
+            .delivery-brand-icon,
+            .delivery-stat-icon {
+                width: 48px;
+                height: 48px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 14px;
+                background: #e8efff;
+                color: #2459a9;
+                font-size: 25px;
+            }
+
+            .delivery-brand h4,
+            .delivery-section-header h4 {
+                margin: 0;
+                font-weight: 700;
+            }
+
+            .delivery-brand small,
+            .delivery-header p,
+            .delivery-section-header p,
+            .delivery-stat p,
+            .delivery-stat small,
+            .secondary-text {
+                color: #64748b;
+            }
+
+            .delivery-header {
+                margin-bottom: 28px;
+            }
+
+            .delivery-label {
+                display: inline-block;
+                color: #2459a9;
+                font-size: 12px;
+                font-weight: 700;
+                letter-spacing: 1.5px;
+                margin-bottom: 8px;
+            }
+
+            .delivery-header h2 {
+                font-weight: 750;
+                margin-bottom: 8px;
+            }
+
+            .delivery-header p {
+                margin-bottom: 0;
+            }
+
+            .delivery-date {
+                background: white;
+                padding: 12px 16px;
+                border-radius: 12px;
+                box-shadow: 0 3px 14px rgba(15, 23, 42, 0.05);
+                color: #475569;
+            }
+
+            .delivery-stats {
+                display: grid;
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 16px;
+                margin-bottom: 30px;
+            }
+
+            .delivery-stat {
+                background: white;
+                border-radius: 16px;
+                padding: 20px;
+                box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+                border: 1px solid #edf0f6;
+            }
+
+            .delivery-stat-top {
+                margin-bottom: 18px;
+            }
+
+            .delivery-stat-icon {
+                width: 44px;
+                height: 44px;
+                font-size: 21px;
+            }
+
+            .icon-pending {
+                background: #fff2d9;
+                color: #b77900;
+            }
+
+            .icon-assigned {
+                background: #e0e7ff;
+                color: #4338ca;
+            }
+
+            .icon-progress {
+                background: #e5f2ff;
+                color: #0876c9;
+            }
+
+            .icon-completed {
+                background: #dcfce7;
+                color: #15803d;
+            }
+
+            .delivery-stat h2 {
+                font-size: 30px;
+                font-weight: 750;
+                margin-bottom: 5px;
+            }
+
+            .delivery-stat p {
+                margin: 0;
+            }
+
+            .delivery-stat small {
+                display: block;
+                margin-top: 12px;
+            }
+
+            .delivery-section {
+                background: white;
+                border: 1px solid #edf0f6;
+                border-radius: 16px;
+                padding: 24px;
+                box-shadow: 0 4px 18px rgba(15, 23, 42, 0.045);
+                margin-bottom: 24px;
+            }
+
+            .delivery-section-header {
+                margin-bottom: 22px;
+            }
+
+                .delivery-section-header p {
+                    margin: 5px 0 0;
+                }
+
+            .delivery-table-wrap {
+                overflow-x: auto;
+            }
+
+            .delivery-table {
+                width: 100%;
+                border-collapse: collapse;
+                min-width: 1200px;
+            }
+
+                .delivery-table th {
+                    padding: 14px 12px;
+                    background: #f8fafc;
+                    color: #64748b;
+                    font-size: 12px;
+                    text-transform: uppercase;
+                    letter-spacing: .5px;
+                    white-space: nowrap;
+                    border-bottom: 1px solid #e9edf5;
+                }
+
+                .delivery-table td {
+                    padding: 16px 12px;
+                    border-bottom: 1px solid #eef1f6;
+                    vertical-align: middle;
+                }
+
+                .delivery-table tbody tr:hover {
+                    background: #fafcff;
+                }
+
+            .book-title {
+                font-weight: 650;
+                color: #172554;
+            }
+
+            .secondary-text {
+                font-size: 13px;
+                margin-top: 4px;
+                overflow-wrap: anywhere;
+            }
+
+            .status-badge {
+                display: inline-block;
+                padding: 6px 11px;
+                border-radius: 20px;
+                font-size: 12px;
+                font-weight: 650;
+                white-space: nowrap;
+            }
+
+            .status-pending {
+                color: #92400e;
+                background: #fef3c7;
+            }
+
+            .status-assigned {
+                color: #3730a3;
+                background: #e0e7ff;
+            }
+
+            .status-pickedup {
+                color: #075985;
+                background: #e0f2fe;
+            }
+
+            .status-delivered {
+                color: #166534;
+                background: #dcfce7;
+            }
+
+            .status-other {
+                color: #475569;
+                background: #e2e8f0;
+            }
+
+            .delivery-empty {
+                text-align: center;
+                padding: 55px 20px;
+            }
+
+                .delivery-empty i {
+                    display: block;
+                    font-size: 48px;
+                    color: #94a3b8;
+                    margin-bottom: 14px;
+                }
+
+                .delivery-empty h5 {
+                    font-weight: 700;
+                    margin-bottom: 8px;
+                }
+
+                .delivery-empty p {
+                    color: #64748b;
+                    margin-bottom: 0;
+                }
+
+            .logout-btn {
+                border-radius: 10px;
+                padding: 10px 16px;
+                font-weight: 600;
+            }
+
+            .delivery-footer {
+                text-align: center;
+                color: #94a3b8;
+                font-size: 13px;
+                padding: 10px 0;
+            }
+
+            .action-form {
+                margin: 0;
+            }
+
+            .action-btn {
+                white-space: nowrap;
+                border-radius: 8px;
+                font-weight: 600;
+            }
+
+            @@media (max-width: 1200px) {
+                .delivery-stats {
+                    grid-template-columns: repeat(3, minmax(0, 1fr));
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .delivery-stats {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+            }
+
+            @@media (max-width: 576px) {
+                .delivery-page {
+                    padding: 16px;
+                }
+
+                .delivery-stats {
+                    grid-template-columns: 1fr;
+                    gap: 14px;
+                }
+
+                .delivery-section {
+                    padding: 16px;
+                }
+
+                .delivery-header h2 {
+                    font-size: 25px;
+                }
+            }
+    </style>
+</head>
+
+<body>
+    <div class="delivery-page">
+
+        <!-- TOP BAR -->
+        <div class="delivery-topbar">
+            <div class="delivery-brand">
+                <div class="delivery-brand-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+
+                <div>
+                    <h4>SmartLibrary</h4>
+                    <small>Delivery Partner Portal</small>
+                </div>
+            </div>
+
+            <form action="@Url.Action("Logout", "Account", new { area = "Delivery" })"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <button type="submit"
+                        class="btn btn-outline-danger logout-btn">
+                    <i class="bi bi-box-arrow-right me-2"></i>
+                    Logout
+                </button>
+            </form>
+        </div>
+
+        <!-- ALERT MESSAGES -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["Success"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["Error"]
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"
+                        aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- WELCOME HEADER -->
+        <div class="delivery-header">
+            <div>
+                <span class="delivery-label">DELIVERY OVERVIEW</span>
+
+                <h2>Welcome back, @deliveryPersonName 👋</h2>
+
+                <p>
+                    Manage your assigned deliveries and keep their status updated.
+                </p>
+            </div>
+
+            <div class="delivery-date">
+                <i class="bi bi-calendar3 me-2"></i>
+                @DateTime.Now.ToString("dd MMM yyyy")
+            </div>
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="delivery-stats">
+
+            <div class="delivery-stat">
+                <div class="delivery-stat-top">
+                    <div class="delivery-stat-icon">
+                        <i class="bi bi-box-seam"></i>
+                    </div>
+                    <span class="badge bg-primary">All</span>
+                </div>
+
+                <h2>@totalDeliveries</h2>
+                <p>Total Deliveries</p>
+                <small>All deliveries assigned to you</small>
+            </div>
+
+            <div class="delivery-stat">
+                <div class="delivery-stat-top">
+                    <div class="delivery-stat-icon icon-pending">
+                        <i class="bi bi-hourglass-split"></i>
+                    </div>
+                    <span class="badge bg-warning text-dark">Pending</span>
+                </div>
+
+                <h2>@pendingDeliveries</h2>
+                <p>Pending Deliveries</p>
+                <small>Waiting for assignment processing</small>
+            </div>
+
+            <div class="delivery-stat">
+                <div class="delivery-stat-top">
+                    <div class="delivery-stat-icon icon-assigned">
+                        <i class="bi bi-person-check"></i>
+                    </div>
+                    <span class="badge bg-primary">Assigned</span>
+                </div>
+
+                <h2>@assignedDeliveries</h2>
+                <p>Assigned Deliveries</p>
+                <small>Ready to be picked up</small>
+            </div>
+
+            <div class="delivery-stat">
+                <div class="delivery-stat-top">
+                    <div class="delivery-stat-icon icon-progress">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <span class="badge bg-info text-dark">In Progress</span>
+                </div>
+
+                <h2>@inProgressDeliveries</h2>
+                <p>In Progress</p>
+                <small>Books picked up by you</small>
+            </div>
+
+            <div class="delivery-stat">
+                <div class="delivery-stat-top">
+                    <div class="delivery-stat-icon icon-completed">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                    <span class="badge bg-success">Completed</span>
+                </div>
+
+                <h2>@completedDeliveries</h2>
+                <p>Delivered Successfully</p>
+                <small>Successfully completed deliveries</small>
+            </div>
+
+        </div>
+
+        <!-- ASSIGNED DELIVERIES -->
+        <div class="delivery-section">
+            <div class="delivery-section-header">
+                <div>
+                    <h4>
+                        <i class="bi bi-list-check me-2"></i>
+                        My Assigned Deliveries
+                    </h4>
+
+                    <p>Book details, customer information and delivery status.</p>
+                </div>
+
+                <span class="badge bg-light text-dark border">
+                    @totalDeliveries Records
+                </span>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="delivery-table-wrap">
+                    <table class="delivery-table">
+                        <thead>
+                            <tr>
+                                <th>Delivery ID</th>
+                                <th>Book</th>
+                                <th>Customer</th>
+                                <th>Delivery Type</th>
+                                <th>Area / Address</th>
+                                <th>Charge</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var delivery in Model)
+                            {
+                                var statusClass = delivery.DeliveryStatus switch
+                                {
+                                    "Pending" => "status-pending",
+                                    "Assigned" => "status-assigned",
+                                    "PickedUp" => "status-pickedup",
+                                    "Delivered" => "status-delivered",
+                                    _ => "status-other"
+                                };
+
+                                <tr>
+                                    <!-- DELIVERY ID -->
+                                    <td>
+                                        <strong>#@delivery.DeliveryId</strong>
+
+                                        <div class="secondary-text">
+                                            @delivery.CreatedAt.ToString("dd MMM yyyy")
+                                        </div>
+                                    </td>
+
+                                    <!-- BOOK -->
+                                    <td>
+                                        <div class="book-title">
+                                            @(delivery.BorrowRequest?.Book?.Title
+                                                ?? "Book details unavailable")
+                                        </div>
+
+                                        <div class="secondary-text">
+                                            Request #@delivery.BorrowRequestId
+                                        </div>
+                                    </td>
+
+                                    <!-- CUSTOMER -->
+                                    <td>
+                                        <div class="book-title">
+                                            @(delivery.BorrowRequest?.LibraryUser?.FullName
+                                                ?? "Customer")
+                                        </div>
+
+                                        <div class="secondary-text">
+                                            @(delivery.BorrowRequest?.LibraryUser?.Email ?? "")
+                                        </div>
+                                    </td>
+
+                                    <!-- DELIVERY TYPE -->
+                                    <td>
+                                        @if (string.Equals(
+                                            delivery.DeliveryOption,
+                                            "HomeDelivery",
+                                            StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span>
+                                                <i class="bi bi-house-door me-1"></i>
+                                                Home Delivery
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                <i class="bi bi-building me-1"></i>
+                                                Library Pickup
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <!-- ADDRESS -->
+                                    <td>
+                                        <div>
+                                            @(delivery.DeliveryArea ?? "—")
+                                        </div>
+
+                                        @if (!string.IsNullOrWhiteSpace(delivery.DeliveryAddress))
+                                        {
+                                            <div class="secondary-text">
+                                                @delivery.DeliveryAddress
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <!-- CHARGE -->
+                                    <td>
+                                        ₹@delivery.DeliveryCharge.ToString("N2")
+                                    </td>
+
+                                    <!-- STATUS -->
+                                    <td>
+                                        <span class="status-badge @statusClass">
+                                            @delivery.DeliveryStatus
+                                        </span>
+
+                                        @if (delivery.AssignedAt.HasValue)
+                                        {
+                                            <div class="secondary-text">
+                                                Assigned:
+                                                @delivery.AssignedAt.Value.ToString("dd MMM, hh:mm tt")
+                                            </div>
+                                        }
+
+                                        @if (delivery.PickedUpAt.HasValue)
+                                        {
+                                            <div class="secondary-text">
+                                                Picked up:
+                                                @delivery.PickedUpAt.Value.ToString("dd MMM, hh:mm tt")
+                                            </div>
+                                        }
+
+                                        @if (delivery.DeliveredAt.HasValue)
+                                        {
+                                            <div class="secondary-text">
+                                                Delivered:
+                                                @delivery.DeliveredAt.Value.ToString("dd MMM, hh:mm tt")
+                                            </div>
+                                        }
+                                    </td>
+
+                                    <!-- ACTION -->
+                                    <td>
+                                        @if (delivery.DeliveryOption == "HomeDelivery"
+                                            && delivery.BorrowRequest?.Status == "Approved")
+                                        {
+                                            @if (delivery.DeliveryStatus == "Assigned")
+                                            {
+                                                <form class="action-form"
+                                                      action="@Url.Action("UpdateStatus", "Dashboard", new { area = "Delivery" })"
+                                                      method="post">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="deliveryId"
+                                                           value="@delivery.DeliveryId" />
+
+                                                    <input type="hidden"
+                                                           name="status"
+                                                           value="PickedUp" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-primary action-btn"
+                                                            onclick="return confirm('Confirm that you have picked up this book from the library?');">
+                                                        <i class="bi bi-box-seam me-1"></i>
+                                                        Mark Picked Up
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (delivery.DeliveryStatus == "PickedUp")
+                                            {
+                                                <form class="action-form"
+                                                      action="@Url.Action("UpdateStatus", "Dashboard", new { area = "Delivery" })"
+                                                      method="post">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="deliveryId"
+                                                           value="@delivery.DeliveryId" />
+
+                                                    <input type="hidden"
+                                                           name="status"
+                                                           value="Delivered" />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-success action-btn"
+                                                            onclick="return confirm('Confirm that you have delivered this book to the customer?');">
+                                                        <i class="bi bi-check-circle me-1"></i>
+                                                        Mark Delivered
+                                                    </button>
+                                                </form>
+                                            }
+                                            else if (delivery.DeliveryStatus == "Delivered")
+                                            {
+                                                <span class="text-success fw-semibold">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                                    Completed
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">
+                                                    Waiting for assignment
+                                                </span>
+                                            }
+                                        }
+                                        else if (delivery.DeliveryOption == "LibraryPickup")
+                                        {
+                                            <span class="text-muted">
+                                                Library pickup
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">
+                                                Awaiting request approval
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="delivery-empty">
+                    <i class="bi bi-truck"></i>
+
+                    <h5>No Deliveries Assigned Yet</h5>
+
+                    <p>
+                        When the administrator assigns deliveries to you,
+                        they will appear here.
+                    </p>
+                </div>
+            }
+        </div>
+
+        <div class="delivery-footer">
+            SmartLibrary Delivery Portal &copy; @DateTime.Now.Year
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+﻿@model IEnumerable<dynamic>
+
+@{
+    ViewData["Title"] = "Authors";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .authors-page {
+        padding: 50px 0 70px;
+        background: #f8f9fc;
+        min-height: 75vh;
+    }
+
+    .authors-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+        .authors-header .small-title {
+            color: #4f46e5;
+            font-size: 14px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .authors-header h1 {
+            font-size: 34px;
+            font-weight: 700;
+            color: #222;
+            margin-bottom: 10px;
+        }
+
+        .authors-header p {
+            color: #777;
+            font-size: 15px;
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+    .author-card {
+        background: #fff;
+        border-radius: 18px;
+        padding: 28px 24px;
+        height: 100%;
+        border: 1px solid #eeeeee;
+        transition: all 0.25s ease;
+        display: flex;
+        flex-direction: column;
+    }
+
+        .author-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+            border-color: #e2e1ff;
+        }
+
+    .author-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 20px;
+    }
+
+    .author-avatar {
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        border-radius: 50%;
+        background: #f0efff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+    }
+
+    .author-name {
+        font-size: 20px;
+        font-weight: 600;
+        color: #222;
+        margin: 0;
+    }
+
+    .author-label {
+        color: #888;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .author-bio {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.6;
+        min-height: 68px;
+        margin-bottom: 20px;
+    }
+
+    .author-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .book-count {
+        color: #666;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+        .book-count i {
+            color: #4f46e5;
+            margin-right: 4px;
+        }
+
+    .view-books-btn {
+        background: #4f46e5;
+        color: #fff;
+        text-decoration: none;
+        padding: 9px 15px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 500;
+        transition: 0.2s;
+    }
+
+        .view-books-btn:hover {
+            background: #3730a3;
+            color: #fff;
+        }
+
+    .empty-authors {
+        background: #fff;
+        border-radius: 18px;
+        padding: 60px 20px;
+        text-align: center;
+        border: 1px solid #eee;
+    }
+
+        .empty-authors i {
+            font-size: 50px;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
+        .empty-authors h3 {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .empty-authors p {
+            color: #777;
+            margin: 0;
+        }
+
+    @@media (max-width: 767px) {
+
+        .authors-page {
+            padding: 35px 0 50px;
+        }
+
+        .authors-header h1 {
+            font-size: 28px;
+        }
+
+        .author-card {
+            padding: 24px 20px;
+        }
+    }
+
+    @@media (max-width: 480px) {
+
+        .author-bottom {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .view-books-btn {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+
+
+<div class="authors-page">
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="authors-header">
+
+            <div class="small-title">
+                <i class="bi bi-people me-1"></i>
+                Our Authors
+            </div>
+
+            <h1>Meet Our Authors</h1>
+
+            <p>
+                Discover books from talented authors and explore
+                their amazing collections in our library.
+            </p>
+
+        </div>
+
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+
+                @foreach (var author in Model)
+                {
+                    <div class="col-lg-4 col-md-6">
+
+                        <div class="author-card">
+
+                            <!-- Author Header -->
+                            <div class="author-top">
+
+                                <div class="author-avatar">
+                                    <i class="bi bi-person"></i>
+                                </div>
+
+                                <div>
+                                    <h3 class="author-name">
+                                        @author.Name
+                                    </h3>
+
+                                    <div class="author-label">
+                                        Author
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <!-- Biography -->
+                            <div class="author-bio">
+
+                                @if (!string.IsNullOrWhiteSpace(author.Biography))
+                                {
+                                    @author.Biography
+                                }
+                                else
+                                {
+                                    <span>
+                                        Explore books written by this author.
+                                    </span>
+                                }
+
+                            </div>
+
+
+                            <!-- Bottom -->
+                            <div class="author-bottom">
+
+                                <div class="book-count">
+
+                                    <i class="bi bi-book"></i>
+
+                                    @author.BookCount
+
+                                    @if (author.BookCount == 1)
+                                    {
+                                        <span>Book</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Books</span>
+                                    }
+
+                                </div>
+
+
+                                <a asp-controller="Book"
+                                   asp-action="Index"
+                                   asp-route-authorId="@author.AuthorId"
+                                   class="view-books-btn">
+
+                                    View Books
+                                    <i class="bi bi-arrow-right ms-1"></i>
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="empty-authors">
+
+                <i class="bi bi-person-x"></i>
+
+                <h3>No Authors Available</h3>
+
+                <p>
+                    There are currently no active authors in the library.
+                </p>
+
+            </div>
+        }
+
+    </div>
+
+</div>

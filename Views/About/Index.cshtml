@@ -1,0 +1,382 @@
+﻿@{
+    ViewData["Title"] = "About Us";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .about-page {
+        background: #f8f9fc;
+        min-height: 75vh;
+        padding: 60px 0 80px;
+    }
+
+    .about-header {
+        text-align: center;
+        max-width: 750px;
+        margin: 0 auto 45px;
+    }
+
+    .about-label {
+        color: #4f46e5;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .about-header h1 {
+        color: #222;
+        font-size: 38px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .about-header p {
+        color: #777;
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .about-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 18px;
+        padding: 30px 25px;
+        height: 100%;
+        transition: .25s ease;
+    }
+
+        .about-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, .08);
+        }
+
+    .about-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 15px;
+        background: #f0efff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 25px;
+        margin-bottom: 20px;
+    }
+
+    .about-card h3 {
+        color: #222;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .about-card p {
+        color: #777;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .mission-box {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 20px;
+        padding: 40px;
+        margin-top: 30px;
+    }
+
+        .mission-box h2 {
+            color: #222;
+            font-size: 27px;
+            font-weight: 650;
+            margin-bottom: 15px;
+        }
+
+        .mission-box p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+    .feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 18px;
+    }
+
+        .feature i {
+            color: #4f46e5;
+            font-size: 20px;
+        }
+
+        .feature h5 {
+            color: #333;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .feature p {
+            color: #777;
+            font-size: 13px;
+            margin: 0;
+        }
+
+    .about-button-area {
+        text-align: center;
+        margin-top: 45px;
+    }
+
+        .about-button-area h2 {
+            color: #222;
+            font-size: 25px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .about-button-area p {
+            color: #777;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+    .contact-btn {
+        display: inline-block;
+        background: #4f46e5;
+        color: #fff;
+        text-decoration: none;
+        padding: 11px 22px;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: .2s;
+    }
+
+        .contact-btn:hover {
+            background: #3730a3;
+            color: #fff;
+        }
+
+    @@media (max-width: 767px) {
+
+        .about-page {
+            padding: 40px 0 55px;
+        }
+
+        .about-header h1 {
+            font-size: 30px;
+        }
+
+        .mission-box {
+            padding: 28px 22px;
+        }
+    }
+</style>
+
+
+<div class="about-page">
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="about-header">
+
+            <div class="about-label">
+                <i class="bi bi-info-circle me-1"></i>
+                About SmartLibrary
+            </div>
+
+            <h1>Making Your Library Experience Smarter</h1>
+
+            <p>
+                SmartLibrary is a modern digital library management platform
+                designed to make discovering, borrowing and managing books
+                simple and convenient.
+            </p>
+
+        </div>
+
+
+        <!-- Three Cards -->
+        <div class="row g-4">
+
+            <!-- Our Library -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="about-card">
+
+                    <div class="about-icon">
+                        <i class="bi bi-book"></i>
+                    </div>
+
+                    <h3>Our Library</h3>
+
+                    <p>
+                        Explore a wide collection of books across different
+                        categories and discover new knowledge, ideas and stories.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Our Mission -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="about-card">
+
+                    <div class="about-icon">
+                        <i class="bi bi-bullseye"></i>
+                    </div>
+
+                    <h3>Our Mission</h3>
+
+                    <p>
+                        Our mission is to provide an easy-to-use digital
+                        platform that connects readers with the books they need.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- Our Vision -->
+            <div class="col-lg-4 col-md-6">
+
+                <div class="about-card">
+
+                    <div class="about-icon">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+
+                    <h3>Our Vision</h3>
+
+                    <p>
+                        We aim to create a smarter and more accessible library
+                        experience through technology and innovation.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Mission Section -->
+        <div class="mission-box">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-6 mb-4 mb-lg-0">
+
+                    <div class="about-label">
+                        Why SmartLibrary?
+                    </div>
+
+                    <h2>
+                        Everything You Need in One Place
+                    </h2>
+
+                    <p>
+                        SmartLibrary helps users easily search for books,
+                        explore categories and authors, borrow available books,
+                        and keep track of their borrowing activity.
+                    </p>
+
+                </div>
+
+
+                <div class="col-lg-6">
+
+                    <div class="feature">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+                            <h5>Easy Book Discovery</h5>
+                            <p>
+                                Quickly search and explore books from our collection.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="feature">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+                            <h5>Simple Borrowing</h5>
+                            <p>
+                                Borrow available books easily and conveniently.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="feature">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+                            <h5>Track Your Library</h5>
+                            <p>
+                                Check issued books, borrowing history and due books.
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="feature">
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        <div>
+                            <h5>User Friendly</h5>
+                            <p>
+                                A clean and simple interface for every reader.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Contact CTA -->
+        <div class="about-button-area">
+
+            <h2>Have Questions?</h2>
+
+            <p>
+                Our team is always happy to help you.
+            </p>
+
+            <a asp-controller="Contact"
+               asp-action="Index"
+               class="contact-btn">
+
+                Contact Us
+                <i class="bi bi-arrow-right ms-1"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

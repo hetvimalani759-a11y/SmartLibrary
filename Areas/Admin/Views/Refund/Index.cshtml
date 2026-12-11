@@ -1,0 +1,405 @@
+﻿@model IEnumerable<SmartLibrary.Models.Refund>
+
+@{
+    ViewData["Title"] = "Refund History";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+
+string selectedStatus = ViewBag.Status as string ?? "All";
+    string search = ViewBag.Search as string ?? "";
+
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 0;
+
+
+}
+
+<div class="container-fluid py-3">
+
+    
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-cash-coin text-primary"></i>
+                Refund History
+            </h2>
+
+            <p class="text-muted mb-0">
+                View and monitor customer refunds.
+            </p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="BorrowRequest"
+           asp-action="Index"
+           class="btn btn-outline-primary mt-2">
+            <i class="bi bi-arrow-left"></i>
+            Borrow Requests
+        </a>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Total Refund Records</div>
+                    <h3 class="fw-bold mb-0">
+                        @ViewBag.TotalRefunds
+                    </h3>
+                    <i class="bi bi-receipt text-primary fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Pending Refunds</div>
+                    <h3 class="fw-bold text-warning mb-0">
+                        @ViewBag.PendingRefunds
+                    </h3>
+                    <i class="bi bi-hourglass-split fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Processed Refunds</div>
+                    <h3 class="fw-bold text-success mb-0">
+                        @ViewBag.ProcessedRefunds
+                    </h3>
+                    <i class="bi bi-check-circle fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="text-muted small">Failed Refunds</div>
+                    <h3 class="fw-bold text-danger mb-0">
+                        @ViewBag.FailedRefunds
+                    </h3>
+                    <i class="bi bi-x-circle fs-4"></i>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TOTAL AMOUNT -->
+
+    <div class="alert alert-info border-0 shadow-sm">
+        <i class="bi bi-wallet2 me-2"></i>
+
+        <strong>Refund amount in the current result set:</strong>
+
+        ₹@(((decimal)ViewBag.TotalAmount).ToString("N2"))
+    </div>
+
+    <!-- SEARCH AND FILTER -->
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <form asp-area="Admin"
+                  asp-controller="Refund"
+                  asp-action="Index"
+                  method="get">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-12 col-md-6">
+                        <label for="search" class="form-label">
+                            Search
+                        </label>
+
+                        <input type="text"
+                               id="search"
+                               name="search"
+                               value="@search"
+                               class="form-control"
+                               placeholder="Member, book, payment ID or refund ID" />
+                    </div>
+
+                    <div class="col-12 col-md-4">
+                        <label for="status" class="form-label">
+                            Refund Status
+                        </label>
+
+                        <select id="status"
+                                name="status"
+                                class="form-select">
+
+                            <option value="All"
+                                    selected="@(selectedStatus == "All")">
+                                All Statuses
+                            </option>
+
+                            <option value="Pending"
+                                    selected="@(selectedStatus == "Pending")">
+                                Pending
+                            </option>
+
+                            <option value="RefundPending"
+                                    selected="@(selectedStatus == "RefundPending")">
+                                Refund Pending
+                            </option>
+
+                            <option value="Processed"
+                                    selected="@(selectedStatus == "Processed")">
+                                Processed
+                            </option>
+
+                            <option value="Refunded"
+                                    selected="@(selectedStatus == "Refunded")">
+                                Refunded
+                            </option>
+
+                            <option value="Failed"
+                                    selected="@(selectedStatus == "Failed")">
+                                Failed
+                            </option>
+
+                            <option value="RefundFailed"
+                                    selected="@(selectedStatus == "RefundFailed")">
+                                Refund Failed
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div class="col-12 col-md-2">
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i>
+                            Search
+                        </button>
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- REFUND TABLE -->
+
+    <div class="card border-0 shadow-sm">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">
+                Refund Transactions
+            </h5>
+        </div>
+
+        <div class="card-body p-0">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="alert alert-info m-3">
+                    No refund records found.
+                    Refund records will appear here after they are saved
+                    to the database.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Refund ID</th>
+                                <th>Member</th>
+                                <th>Book</th>
+                                <th>Amount</th>
+                                <th>Payment ID</th>
+                                <th>Refund Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var refund in Model)
+                            {
+                                <tr>
+
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @(string.IsNullOrWhiteSpace(refund.RazorpayRefundId)
+                                                ? "Not assigned"
+                                                : refund.RazorpayRefundId)
+                                        </div>
+
+                                        <small class="text-muted">
+                                            Request #@refund.BorrowRequestId
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        <div class="fw-semibold">
+                                            @(refund.BorrowRequest?.LibraryUser?.Username
+                                                ?? "Unknown member")
+                                        </div>
+
+                                        <small class="text-muted">
+                                            @(refund.BorrowRequest?.LibraryUser?.Email
+                                                ?? "")
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @(refund.BorrowRequest?.Book?.Title
+                                            ?? "Book unavailable")
+                                    </td>
+
+                                    <td class="fw-bold text-primary">
+                                        ₹@refund.Amount.ToString("N2")
+                                    </td>
+
+                                    <td>
+                                        <small>
+                                            @(string.IsNullOrWhiteSpace(refund.PaymentId)
+                                                ? "—"
+                                                : refund.PaymentId)
+                                        </small>
+                                    </td>
+
+                                    <td>
+                                        @if (refund.Status == "Processed" ||
+                                             refund.Status == "Refunded")
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle"></i>
+                                                @refund.Status
+                                            </span>
+                                        }
+                                        else if (refund.Status == "Pending" ||
+                                                 refund.Status == "RefundPending")
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-hourglass-split"></i>
+                                                @refund.Status
+                                            </span>
+                                        }
+                                        else if (refund.Status == "Failed" ||
+                                                 refund.Status == "RefundFailed")
+                                        {
+                                            <span class="badge bg-danger">
+                                                <i class="bi bi-x-circle"></i>
+                                                @refund.Status
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">
+                                                @refund.Status
+                                            </span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @refund.CreatedAt.ToString("dd-MM-yyyy")
+                                        <br />
+                                        <small class="text-muted">
+                                            @refund.CreatedAt.ToString("hh:mm tt")
+                                        </small>
+                                    </td>
+                                    <td> @if (!string.IsNullOrWhiteSpace(refund.RazorpayRefundId) && refund.Status != "Processed" && refund.Status != "Refunded" && refund.Status != "Failed" && refund.Status != "RefundFailed") {
+                                            <form action="/Admin/Refund/RefreshStatus" method="post"> @Html.AntiForgeryToken() <input type="hidden" name="id" value="@refund.RefundId" /> <button type="submit" class="btn btn-sm btn-primary"> Refresh Status </button> </form>
+                                    } else
+                                    {
+
+                                        <span class="text-muted">No action</span>
+                                    }
+                                </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+        <!-- PAGINATION -->
+        @if (totalPages > 1)
+        {
+            <div class="card-footer bg-white">
+
+                <nav aria-label="Refund history pages">
+
+                    <ul class="pagination justify-content-center mb-0">
+
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+
+                            <a class="page-link"
+                               asp-area="Admin"
+                               asp-controller="Refund"
+                               asp-action="Index"
+                               asp-route-page="@(currentPage - 1)"
+                               asp-route-status="@selectedStatus"
+                               asp-route-search="@search">
+                                Previous
+                            </a>
+
+                        </li>
+
+                        @for (int p = 1; p <= totalPages; p++)
+                        {
+                            <li class="page-item @(p == currentPage ? "active" : "")">
+
+                                <a class="page-link"
+                                   asp-area="Admin"
+                                   asp-controller="Refund"
+                                   asp-action="Index"
+                                   asp-route-page="@p"
+                                   asp-route-status="@selectedStatus"
+                                   asp-route-search="@search">
+                                    @p
+                                </a>
+
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+
+                            <a class="page-link"
+                               asp-area="Admin"
+                               asp-controller="Refund"
+                               asp-action="Index"
+                               asp-route-page="@(currentPage + 1)"
+                               asp-route-status="@selectedStatus"
+                               asp-route-search="@search">
+                                Next
+                            </a>
+
+                        </li>
+
+                    </ul>
+
+                </nav>
+
+            </div>
+        }
+
+    </div>
+    
+
+</div>

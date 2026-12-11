@@ -1,0 +1,1013 @@
+﻿@model SmartLibrary.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Create Account";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    /* =====================================================
+           REGISTER PAGE
+        ===================================================== */
+
+    .register-auth-page {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        background: #ffffff;
+    }
+
+
+    /* =====================================================
+           LEFT SHOWCASE
+        ===================================================== */
+
+    .register-showcase {
+        width: 48%;
+        min-height: calc(100vh - 80px);
+        background: linear-gradient(145deg, #0f2d68, #16469b);
+        position: relative;
+        overflow: hidden;
+        color: #ffffff;
+    }
+
+        .register-showcase::before {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.10);
+            top: -170px;
+            right: -160px;
+        }
+
+        .register-showcase::after {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.07);
+            bottom: -190px;
+            left: -150px;
+        }
+
+
+    .register-showcase-content {
+        height: 100%;
+        min-height: calc(100vh - 80px);
+        padding: 42px 55px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 2;
+    }
+
+
+    /* BRAND */
+
+    .register-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 21px;
+        font-weight: 700;
+        width: fit-content;
+    }
+
+        .register-brand span span {
+            color: #8ec5ff;
+        }
+
+    .register-brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(255,255,255,.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        border: 1px solid rgba(255,255,255,.10);
+    }
+
+
+    /* MAIN */
+
+    .register-showcase-main {
+        margin: auto 0;
+        max-width: 520px;
+    }
+
+    .register-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.12);
+        color: #bcdcff;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        margin-bottom: 20px;
+    }
+
+    .register-showcase-main h1 {
+        font-size: clamp(35px, 4vw, 52px);
+        line-height: 1.08;
+        letter-spacing: -1.5px;
+        margin: 0 0 20px;
+        font-weight: 750;
+    }
+
+        .register-showcase-main h1 span {
+            color: #8ec5ff;
+        }
+
+    .register-showcase-main > p {
+        color: #c6d7f1;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 470px;
+        margin-bottom: 30px;
+    }
+
+
+    /* FEATURES */
+
+    .register-features {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .register-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .register-feature-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(255,255,255,.10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9bcbff;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .register-feature div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .register-feature strong {
+        font-size: 12px;
+        color: #ffffff;
+    }
+
+    .register-feature span {
+        font-size: 10px;
+        color: #a9c1df;
+    }
+
+
+    /* FOOTER */
+
+    .register-showcase-footer {
+        color: #a9c1df;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .register-showcase-footer i {
+            color: #8ec5ff;
+            font-size: 14px;
+        }
+
+
+    /* =====================================================
+           RIGHT FORM SIDE
+        ===================================================== */
+
+    .register-form-side {
+        width: 52%;
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 50px;
+        background: #ffffff;
+        overflow-y: auto;
+    }
+
+    .register-form-wrapper {
+        width: 100%;
+        max-width: 490px;
+    }
+
+
+    /* HEADING */
+
+    .register-form-heading {
+        margin-bottom: 23px;
+    }
+
+    .register-form-label {
+        color: #2563eb;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+    }
+
+    .register-form-heading h2 {
+        margin: 7px 0 6px;
+        color: #14213d;
+        font-size: 28px;
+        font-weight: 750;
+        letter-spacing: -.5px;
+    }
+
+    .register-form-heading p {
+        color: #7a8798;
+        font-size: 12px;
+        margin: 0;
+    }
+
+
+    /* FORM */
+
+    .register-modern-form {
+        width: 100%;
+    }
+
+    .register-input-group {
+        margin-bottom: 13px;
+    }
+
+        .register-input-group label {
+            display: block;
+            color: #344054;
+            font-size: 11px;
+            font-weight: 650;
+            margin-bottom: 6px;
+        }
+
+    .register-input-box {
+        height: 43px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        border: 1px solid #dce3ed;
+        border-radius: 9px;
+        background: #ffffff;
+        padding: 0 12px;
+        transition: .2s ease;
+    }
+
+        .register-input-box:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+        }
+
+        .register-input-box > i {
+            color: #8995a5;
+            font-size: 15px;
+            margin-right: 9px;
+            flex-shrink: 0;
+        }
+
+        .register-input-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            color: #172033;
+            font-size: 11px;
+            font-family: inherit;
+        }
+
+            .register-input-box input::placeholder {
+                color: #a8b1be;
+            }
+
+
+    /* TWO COLUMNS */
+
+    .register-two-columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+    }
+
+
+    /* PASSWORD */
+
+    .register-password-toggle {
+        border: none;
+        background: transparent;
+        color: #8b96a5;
+        cursor: pointer;
+        padding: 3px;
+        font-size: 15px;
+        display: flex;
+    }
+
+        .register-password-toggle:hover {
+            color: #2563eb;
+        }
+
+    .register-password-hint {
+        display: block;
+        color: #8d98a8;
+        font-size: 8px;
+        margin-top: 5px;
+    }
+
+
+    /* VALIDATION */
+
+    .register-field-error {
+        display: block;
+        color: #dc3545;
+        font-size: 9px;
+        margin-top: 4px;
+    }
+
+    .register-validation-summary {
+        color: #dc3545;
+        font-size: 10px;
+        margin-bottom: 10px;
+    }
+
+
+    /* TERMS */
+
+    .register-terms {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        margin-top: 6px;
+    }
+
+        .register-terms input {
+            width: 15px;
+            height: 15px;
+            margin-top: 1px;
+            accent-color: #2563eb;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .register-terms label {
+            color: #7a8798;
+            font-size: 9px;
+            line-height: 1.5;
+            cursor: pointer;
+        }
+
+        .register-terms a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+
+    /* BUTTON */
+
+    .register-create-btn {
+        width: 100%;
+        height: 45px;
+        border: none;
+        border-radius: 9px;
+        background: #2563eb;
+        color: #ffffff;
+        margin-top: 16px;
+        font-size: 11px;
+        font-weight: 650;
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        transition: .25s ease;
+    }
+
+        .register-create-btn:hover:not(:disabled) {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 20px rgba(37,99,235,.20);
+        }
+
+        .register-create-btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+
+    /* LOGIN LINK */
+
+    .register-switch {
+        text-align: center;
+        margin-top: 16px;
+        color: #7a8798;
+        font-size: 10px;
+    }
+
+        .register-switch a {
+            color: #2563eb;
+            font-weight: 650;
+            text-decoration: none;
+            margin-left: 3px;
+        }
+
+            .register-switch a:hover {
+                color: #1d4ed8;
+            }
+
+
+    /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+    @@media (max-width: 900px) {
+
+        .register-showcase {
+            display: none;
+        }
+
+        .register-form-side {
+            width: 100%;
+            min-height: calc(100vh - 80px);
+            padding: 35px 25px;
+        }
+
+        .register-form-wrapper {
+            max-width: 520px;
+        }
+    }
+
+
+    @@media (max-width: 520px) {
+
+        .register-two-columns {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .register-form-side {
+            padding: 30px 18px;
+        }
+
+        .register-form-heading h2 {
+            font-size: 24px;
+        }
+    }
+
+</style>
+
+
+<div class="register-auth-page">
+
+
+    <!-- =================================================
+         LEFT SIDE
+    ================================================= -->
+
+    <div class="register-showcase">
+
+        <div class="register-showcase-content">
+
+
+            <!-- BRAND -->
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="register-brand">
+
+                <div class="register-brand-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+
+                <span>
+                    Smart<span>Library</span>
+                </span>
+
+            </a>
+
+
+            <!-- MAIN -->
+
+            <div class="register-showcase-main">
+
+                <span class="register-badge">
+
+                    <i class="bi bi-stars"></i>
+
+                    START YOUR READING JOURNEY
+
+                </span>
+
+
+                <h1>
+
+                    Your next chapter
+                    <span>starts here.</span>
+
+                </h1>
+
+
+                <p>
+
+                    Create your SmartLibrary account and unlock
+                    a smarter way to discover books, manage your
+                    reading list, and enjoy a seamless library experience.
+
+                </p>
+
+
+                <!-- FEATURES -->
+
+                <div class="register-features">
+
+
+                    <div class="register-feature">
+
+                        <div class="register-feature-icon">
+
+                            <i class="bi bi-search"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Discover</strong>
+
+                            <span>
+                                Explore books made for you
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="register-feature">
+
+                        <div class="register-feature-icon">
+
+                            <i class="bi bi-bookmark-heart"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Save</strong>
+
+                            <span>
+                                Keep your favorite books organized
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="register-feature">
+
+                        <div class="register-feature-icon">
+
+                            <i class="bi bi-lightning-charge"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Borrow</strong>
+
+                            <span>
+                                Simple and quick borrowing experience
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <div class="register-showcase-footer">
+
+                <i class="bi bi-shield-check"></i>
+
+                Secure & trusted library experience
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         RIGHT SIDE
+    ================================================= -->
+
+    <div class="register-form-side">
+
+        <div class="register-form-wrapper">
+
+
+            <!-- HEADING -->
+
+            <div class="register-form-heading">
+
+                <span class="register-form-label">
+                    CREATE ACCOUNT
+                </span>
+
+                <h2>
+                    Join SmartLibrary ✨
+                </h2>
+
+                <p>
+                    Create your account and start your reading journey.
+                </p>
+
+            </div>
+
+
+            <!-- FORM -->
+
+            <form asp-controller="Account"
+                  asp-action="Register"
+                  method="post"
+                  class="register-modern-form"
+                  id="registerForm">
+
+                @Html.AntiForgeryToken()
+
+
+                <div asp-validation-summary="ModelOnly"
+                     class="register-validation-summary">
+                </div>
+
+
+                <!-- NAME + USERNAME -->
+
+                <div class="register-two-columns">
+
+
+                    <!-- FULL NAME -->
+
+                    <div class="register-input-group">
+
+                        <label asp-for="FullName">
+                            Full Name
+                        </label>
+
+                        <div class="register-input-box">
+
+                            <i class="bi bi-person"></i>
+
+                            <input asp-for="FullName"
+                                   placeholder="Your full name"
+                                   autocomplete="name" />
+
+                        </div>
+
+                        <span asp-validation-for="FullName"
+                              class="register-field-error">
+                        </span>
+
+                    </div>
+
+
+                    <!-- USERNAME -->
+
+                    <div class="register-input-group">
+
+                        <label asp-for="Username">
+                            Username
+                        </label>
+
+                        <div class="register-input-box">
+
+                            <i class="bi bi-at"></i>
+
+                            <input asp-for="Username"
+                                   placeholder="Choose username"
+                                   autocomplete="username" />
+
+                        </div>
+
+                        <span asp-validation-for="Username"
+                              class="register-field-error">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- EMAIL -->
+
+                <div class="register-input-group">
+
+                    <label asp-for="Email">
+                        Email Address
+                    </label>
+
+                    <div class="register-input-box">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input asp-for="Email"
+                               type="email"
+                               placeholder="you@example.com"
+                               autocomplete="email" />
+
+                    </div>
+
+                    <span asp-validation-for="Email"
+                          class="register-field-error">
+                    </span>
+
+                </div>
+
+
+                <!-- MOBILE -->
+
+                <div class="register-input-group">
+
+                    <label asp-for="Phone">
+                        Mobile Number
+                    </label>
+
+                    <div class="register-input-box">
+
+                        <i class="bi bi-phone"></i>
+
+                        <input asp-for="Phone"
+                               type="tel"
+                               maxlength="10"
+                               inputmode="numeric"
+                               placeholder="10 digit mobile number"
+                               oninput="this.value=this.value.replace(/[^0-9]/g,'')" />
+
+                    </div>
+
+                    <span asp-validation-for="Phone"
+                          class="register-field-error">
+                    </span>
+
+                </div>
+
+
+                <!-- PASSWORD + CONFIRM -->
+
+                <div class="register-two-columns">
+
+
+                    <!-- PASSWORD -->
+
+                    <div class="register-input-group">
+
+                        <label asp-for="Password">
+                            Password
+                        </label>
+
+                        <div class="register-input-box">
+
+                            <i class="bi bi-lock"></i>
+
+                            <input asp-for="Password"
+                                   type="password"
+                                   id="registerPassword"
+                                   placeholder="Create password"
+                                   autocomplete="new-password" />
+
+                            <button type="button"
+                                    class="register-password-toggle"
+                                    onclick="toggleRegisterPassword(
+                                'registerPassword',
+                                this
+                                )">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="Password"
+                              class="register-field-error">
+                        </span>
+
+                    </div>
+
+
+                    <!-- CONFIRM -->
+
+                    <div class="register-input-group">
+
+                        <label asp-for="ConfirmPassword">
+                            Confirm Password
+                        </label>
+
+                        <div class="register-input-box">
+
+                            <i class="bi bi-shield-lock"></i>
+
+                            <input asp-for="ConfirmPassword"
+                                   type="password"
+                                   id="registerConfirmPassword"
+                                   placeholder="Confirm password"
+                                   autocomplete="new-password" />
+
+                            <button type="button"
+                                    class="register-password-toggle"
+                                    onclick="toggleRegisterPassword(
+                                'registerConfirmPassword',
+                                this
+                                )">
+
+                                <i class="bi bi-eye"></i>
+
+                            </button>
+
+                        </div>
+
+                        <span asp-validation-for="ConfirmPassword"
+                              class="register-field-error">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <small class="register-password-hint">
+
+                    Password must contain 8+ characters,
+                    uppercase, lowercase, number & special character.
+
+                </small>
+
+
+                <!-- TERMS -->
+
+                <div class="register-terms">
+
+                    <input asp-for="AcceptTerms"
+                           id="registerTerms" />
+
+                    <label for="registerTerms">
+
+                        I agree to the
+                        <a href="#">Terms & Conditions</a>
+                        and
+                        <a href="#">Privacy Policy</a>.
+
+                    </label>
+
+                </div>
+
+                <span asp-validation-for="AcceptTerms"
+                      class="register-field-error">
+                </span>
+
+
+                <!-- BUTTON -->
+
+                <button type="submit"
+                        id="createAccountButton"
+                        class="register-create-btn"
+                        disabled>
+
+                    <span>Create Account</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+
+                <!-- LOGIN -->
+
+                <div class="register-switch">
+
+                    Already have an account?
+
+                    <a asp-controller="Account"
+                       asp-action="Login">
+
+                        Sign In
+
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+
+        // =========================================
+        // TERMS CHECKBOX
+        // =========================================
+
+        const registerTerms =
+            document.getElementById("registerTerms");
+
+        const createAccountButton =
+            document.getElementById("createAccountButton");
+
+
+        function updateRegisterButton() {
+
+            createAccountButton.disabled =
+                !registerTerms.checked;
+
+        }
+
+
+        registerTerms.addEventListener(
+            "change",
+            updateRegisterButton
+        );
+
+
+        updateRegisterButton();
+
+
+        // =========================================
+        // PASSWORD SHOW / HIDE
+        // =========================================
+
+        function toggleRegisterPassword(
+            inputId,
+            button
+        ) {
+
+            const input =
+                document.getElementById(inputId);
+
+            const icon =
+                button.querySelector("i");
+
+
+            if (input.type === "password") {
+
+                input.type = "text";
+
+                icon.classList.remove("bi-eye");
+
+                icon.classList.add("bi-eye-slash");
+
+            }
+            else {
+
+                input.type = "password";
+
+                icon.classList.remove("bi-eye-slash");
+
+                icon.classList.add("bi-eye");
+
+            }
+
+        }
+
+    </script>
+}

@@ -1,0 +1,310 @@
+﻿@model SmartLibrary.Models.LibraryUser
+
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Success"]
+
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert">
+            </button>
+        </div>
+    }
+
+    <div class="profile-header mb-4">
+
+        <div class="profile-avatar">
+            <i class="bi bi-person-fill"></i>
+        </div>
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                My Profile
+            </h2>
+
+            <p class="text-muted mb-0">
+                Manage your personal information and account.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <!-- Profile Information -->
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm profile-card">
+
+                <div class="card-body p-4 p-md-5">
+
+                    <h5 class="fw-bold mb-4">
+                        <i class="bi bi-person-circle me-2"></i>
+                        Personal Information
+                    </h5>
+
+
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="bi bi-person me-2"></i>
+                            Full Name
+                        </div>
+
+                        <div class="info-value">
+                            @Model.FullName
+                        </div>
+                    </div>
+
+
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="bi bi-envelope me-2"></i>
+                            Email
+                        </div>
+
+                        <div class="info-value">
+                            @Model.Email
+                        </div>
+                    </div>
+
+
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="bi bi-telephone me-2"></i>
+                            Phone
+                        </div>
+
+                        <div class="info-value">
+                            @Model.Phone
+                        </div>
+                    </div>
+
+
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Username
+                        </div>
+
+                        <div class="info-value">
+                            @Model.Username
+                        </div>
+                    </div>
+
+
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="bi bi-calendar3 me-2"></i>
+                            Member Since
+                        </div>
+
+                        <div class="info-value">
+                            @Model.CreatedAt.ToString("dd MMM yyyy")
+                        </div>
+                    </div>
+
+
+                    <div class="mt-4 pt-3 border-top">
+
+                        <a asp-controller="Profile"
+                           asp-action="Edit"
+                           class="btn btn-primary">
+
+                            <i class="bi bi-pencil-square me-1"></i>
+                            Edit Profile
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Account Actions -->
+        <div class="col-lg-4">
+
+            <div class="card border-0 shadow-sm profile-card">
+
+                <div class="card-body p-4">
+
+                    <h5 class="fw-bold mb-4">
+                        Account Settings
+                    </h5>
+
+
+                    <a asp-controller="Profile"
+                       asp-action="Edit"
+                       class="setting-link">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        <span>
+                            <strong>Edit Profile</strong>
+                            <small>Update your information</small>
+                        </span>
+
+                        <i class="bi bi-chevron-right ms-auto"></i>
+
+                    </a>
+
+
+                    <a asp-controller="Profile"
+                       asp-action="ChangePassword"
+                       class="setting-link">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        <span>
+                            <strong>Change Password</strong>
+                            <small>Update your password</small>
+                        </span>
+
+                        <i class="bi bi-chevron-right ms-auto"></i>
+
+                    </a>
+
+
+                    <form asp-controller="Account"
+                          asp-action="Logout"
+                          method="post"
+                          style="width:100%;">
+
+                        @Html.AntiForgeryToken()
+
+                        <button type="submit"
+                                class="setting-link text-danger"
+                                style="width:100%; border:0; background:transparent; text-align:left;">
+
+                            <i class="bi bi-box-arrow-right"></i>
+
+                            <span>
+                                <strong>Logout</strong>
+                                <small>Sign out of your account</small>
+                            </span>
+
+                            <i class="bi bi-chevron-right ms-auto"></i>
+
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<style>
+
+    .profile-header {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .profile-avatar {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: #eef2ff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 32px;
+    }
+
+    .profile-card {
+        border-radius: 18px;
+    }
+
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 16px 0;
+        border-bottom: 1px solid #eeeeee;
+    }
+
+    .info-label {
+        color: #6c757d;
+        font-size: 14px;
+    }
+
+    .info-value {
+        font-weight: 600;
+        text-align: right;
+        word-break: break-word;
+    }
+
+    .setting-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: #212529;
+        padding: 15px 10px;
+        border-radius: 10px;
+        margin-bottom: 8px;
+    }
+
+        .setting-link:hover {
+            background: #f8f9fa;
+        }
+
+        .setting-link > i:first-child {
+            font-size: 20px;
+            width: 25px;
+        }
+
+        .setting-link span {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .setting-link small {
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+    @@media (max-width: 576px) {
+
+        .profile-header {
+            align-items: flex-start;
+        }
+
+        .profile-avatar {
+            width: 55px;
+            height: 55px;
+            font-size: 25px;
+        }
+
+        .info-row {
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .info-value {
+            text-align: left;
+        }
+    }
+
+</style>

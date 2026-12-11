@@ -1,0 +1,152 @@
+
+@model SmartLibrary.Models.Issue
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Issue Details";
+}
+
+<div class="container-fluid py-4">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <div>
+            <h2 class="fw-bold mb-1">
+                Issue Details
+            </h2>
+
+            <p class="text-muted mb-0">
+                View issue information
+            </p>
+        </div>
+
+        <!-- BACK BUTTON -->
+        <a href="/Admin/Issue/Index"
+           class="btn btn-outline-secondary"
+           style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Issued Books
+
+        </a>
+
+    </div>
+
+
+    <!-- DETAILS CARD -->
+    <div class="card shadow-sm border-0">
+
+        <div class="card-body p-4">
+
+            <!-- BOOK -->
+            <h4 class="fw-bold mb-1">
+                @(Model.Book?.Title ?? "Unknown Book")
+            </h4>
+
+            <!-- MEMBER -->
+            <p class="text-muted mb-4">
+                <i class="bi bi-person me-1"></i>
+                Member:
+                <strong>
+                    @(Model.LibraryUser?.FullName ?? "Unknown Member")
+                </strong>
+            </p>
+
+
+            <hr />
+
+
+            <!-- DATES -->
+            <div class="row g-4 mt-2">
+
+                <!-- ISSUE DATE -->
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Issue Date
+                    </div>
+
+                    <div class="fw-semibold mt-1">
+                        @Model.IssueDate.ToString("yyyy-MM-dd")
+                    </div>
+
+                </div>
+
+
+                <!-- DUE DATE -->
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Due Date
+                    </div>
+
+                    <div class="fw-semibold mt-1">
+                        @Model.DueDate.ToString("yyyy-MM-dd")
+                    </div>
+
+                </div>
+
+
+                <!-- RETURN DATE -->
+                <div class="col-md-4">
+
+                    <div class="text-muted small">
+                        Return Date
+                    </div>
+
+                    <div class="fw-semibold mt-1">
+                        @(Model.ReturnDate?.ToString("yyyy-MM-dd") ?? "-")
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- STATUS -->
+            <div class="mt-4">
+
+                <strong>Status:</strong>
+
+                @if (Model.ReturnDate == null)
+                {
+                    <span class="badge bg-warning ms-2">
+                        Issued
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-success ms-2">
+                        Returned
+                    </span>
+                }
+
+            </div>
+
+
+            <!-- ACTIONS -->
+            <div class="mt-4 d-flex gap-2">
+
+                <a href="/Admin/Issue/Index"
+                   class="btn btn-outline-secondary"
+                   style="position:relative; z-index:99999; pointer-events:auto; cursor:pointer;">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Issued Books
+
+                </a>
+
+
+                @if (Model.ReturnDate == null)
+                {
+                    <form action="@Url.Action("Return", "Issue", new { area = "Admin" })" method="post" class="d-inline" onsubmit="return confirm('Mark this book as returned?');"> @Html.AntiForgeryToken() <input type="hidden" name="issueId" value="@Model.IssueId" /> <button type="submit" class="btn btn-success"> <i class="bi bi-arrow-return-left me-1"></i> Mark as Returned </button> </form>
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,694 @@
+﻿@model SmartLibrary.Models.Book
+
+@{
+    ViewData["Title"] = "Add Book";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var authors = ViewBag.Authors as IEnumerable<SmartLibrary.Models.Author>
+                   ?? Enumerable.Empty<SmartLibrary.Models.Author>();
+
+    var categories = ViewBag.Categories as IEnumerable<SmartLibrary.Models.Category>
+                     ?? Enumerable.Empty<SmartLibrary.Models.Category>();
+}
+
+<div class="page-header">
+
+    <div>
+        <h2>
+            <i class="bi bi-book me-2"></i>
+            Add New Book
+        </h2>
+
+        <p>
+            Add a new book to your library collection
+        </p>
+    </div>
+
+    <a href="/Admin/Book/Index"
+       class="btn btn-outline-secondary">
+
+        <i class="bi bi-arrow-left me-1"></i>
+        Back to Books
+
+    </a>
+
+</div>
+
+
+<div class="category-card">
+
+    <form method="post"
+          action="/Admin/Book/Create">
+
+        @Html.AntiForgeryToken()
+
+
+        <!-- VALIDATION -->
+
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="alert alert-danger">
+                <strong>Please fix the following errors:</strong>
+
+                <div asp-validation-summary="All"></div>
+            </div>
+        }
+
+
+        <!-- ===================================================== -->
+        <!-- BASIC INFORMATION -->
+        <!-- ===================================================== -->
+
+        <h5 class="fw-bold mb-3">
+
+            <i class="bi bi-book me-2"></i>
+
+            Basic Information
+
+        </h5>
+
+
+        <div class="row g-4">
+
+
+            <!-- TITLE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+
+                    Book Title
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <input type="text"
+                       name="Title"
+                       value="@Model.Title"
+                       class="form-control"
+                       placeholder="Enter book title" />
+
+                <span asp-validation-for="Title"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- AUTHOR -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+
+                    Author
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <select name="AuthorId"
+                        class="form-select">
+
+                    <option value="0">
+                        -- Select Author --
+                    </option>
+
+                    @foreach (var author in authors)
+                    {
+                        if (author.AuthorId == Model.AuthorId)
+                        {
+                            <option value="@author.AuthorId"
+                                    selected>
+                                @author.Name
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@author.AuthorId">
+                                @author.Name
+                            </option>
+                        }
+                    }
+
+                </select>
+
+                <span asp-validation-for="AuthorId"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- ISBN -->
+
+            <div class="col-md-4">
+
+                
+                <label class="form-label fw-semibold">
+                    ISBN
+                </label>
+
+                <input type="text"
+                       id="ISBN"
+                       name="ISBN"
+                       value="@Model.ISBN"
+                       class="form-control"
+                       placeholder="Enter 10 or 13 digit ISBN"
+                       maxlength="17"
+                       autocomplete="off" />
+
+                <small class="text-muted">
+                    Optional. Enter 10 or 13 digits. Spaces and hyphens are allowed.
+                </small>
+
+                <span id="isbnError" class="text-danger d-block"></span>
+                
+
+            </div>
+
+
+
+            <!-- PUBLISHER -->
+
+            <div class="col-md-4">
+
+                <label class="form-label fw-semibold">
+                    Publisher
+                </label>
+
+                <input type="text"
+                       name="Publisher"
+                       value="@Model.Publisher"
+                       class="form-control"
+                       placeholder="Enter publisher" />
+
+            </div>
+
+
+            <!-- YEAR -->
+
+            <div class="col-md-4">
+                
+                <label class="form-label fw-semibold">
+                    Publication Year
+                </label>
+
+                <input type="number"
+                       id="PublicationYear"
+                       name="PublicationYear"
+                       value="@Model.PublicationYear"
+                       min="1000"
+                       max="@DateTime.Now.Year"
+                       step="1"
+                       class="form-control"
+                       required />
+
+                <small class="text-muted">
+                    Enter a 4-digit year from 1000 to @DateTime.Now.Year.
+                </small>
+
+                <span asp-validation-for="PublicationYear"
+                      class="text-danger d-block"></span>
+
+                <span id="yearError" class="text-danger d-block"></span>
+                
+
+            </div>
+
+
+
+            <!-- LANGUAGE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+                    Language
+                </label>
+
+                <select name="Language"
+                        class="form-select">
+
+                    <option value="">
+                        -- Select Language --
+                    </option>
+
+                    @if (Model.Language == "English")
+                    {
+                        <option value="English" selected>
+                            English
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="English">
+                            English
+                        </option>
+                    }
+
+                    @if (Model.Language == "Gujarati")
+                    {
+                        <option value="Gujarati" selected>
+                            Gujarati
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Gujarati">
+                            Gujarati
+                        </option>
+                    }
+
+                    @if (Model.Language == "Hindi")
+                    {
+                        <option value="Hindi" selected>
+                            Hindi
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Hindi">
+                            Hindi
+                        </option>
+                    }
+
+                    @if (Model.Language == "Marathi")
+                    {
+                        <option value="Marathi" selected>
+                            Marathi
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Marathi">
+                            Marathi
+                        </option>
+                    }
+
+                    @if (Model.Language == "Bengali")
+                    {
+                        <option value="Bengali" selected>
+                            Bengali
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Bengali">
+                            Bengali
+                        </option>
+                    }
+
+                    @if (Model.Language == "Tamil")
+                    {
+                        <option value="Tamil" selected>
+                            Tamil
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Tamil">
+                            Tamil
+                        </option>
+                    }
+
+                    @if (Model.Language == "Telugu")
+                    {
+                        <option value="Telugu" selected>
+                            Telugu
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Telugu">
+                            Telugu
+                        </option>
+                    }
+
+                    @if (Model.Language == "Kannada")
+                    {
+                        <option value="Kannada" selected>
+                            Kannada
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Kannada">
+                            Kannada
+                        </option>
+                    }
+
+                    @if (Model.Language == "Malayalam")
+                    {
+                        <option value="Malayalam" selected>
+                            Malayalam
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Malayalam">
+                            Malayalam
+                        </option>
+                    }
+
+                    @if (Model.Language == "Punjabi")
+                    {
+                        <option value="Punjabi" selected>
+                            Punjabi
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Punjabi">
+                            Punjabi
+                        </option>
+                    }
+
+                    @if (Model.Language == "Urdu")
+                    {
+                        <option value="Urdu" selected>
+                            Urdu
+                        </option>
+                    }
+                    else
+                    {
+                        <option value="Urdu">
+                            Urdu
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+
+            <!-- CATEGORY -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+
+                    Category
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <select name="CategoryId"
+                        class="form-select">
+
+                    <option value="0">
+                        -- Select Category --
+                    </option>
+
+                    @foreach (var category in categories)
+                    {
+                        if (category.CategoryId == Model.CategoryId)
+                        {
+                            <option value="@category.CategoryId"
+                                    selected>
+                                @category.CategoryName
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@category.CategoryId">
+                                @category.CategoryName
+                            </option>
+                        }
+                    }
+
+                </select>
+
+                <span asp-validation-for="CategoryId"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <hr class="my-4" />
+
+
+        <!-- ===================================================== -->
+        <!-- STOCK -->
+        <!-- ===================================================== -->
+
+        <h5 class="fw-bold mb-3">
+
+            <i class="bi bi-stack me-2"></i>
+
+            Library Stock
+
+        </h5>
+
+
+        <div class="row g-4">
+
+
+            <!-- TOTAL COPIES -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+
+                    Total Copies
+
+                    <span class="text-danger">*</span>
+
+                </label>
+
+                <input type="number"
+                       id="TotalCopies"
+                       name="TotalCopies"
+                       value="@Model.TotalCopies"
+                       min="1"
+                       max="10000"
+                       class="form-control" />
+
+                <span asp-validation-for="TotalCopies"
+                      class="text-danger">
+                </span>
+
+            </div>
+
+
+            <!-- AVAILABILITY -->
+
+            <div class="col-md-6">
+
+                <label class="form-label fw-semibold">
+
+                    Initial Availability
+
+                </label>
+
+                <input type="text"
+                       id="AvailableDisplay"
+                       class="form-control"
+                       value="@Model.TotalCopies copies available"
+                       readonly />
+
+            </div>
+
+        </div>
+
+
+        <hr class="my-4" />
+
+
+        <!-- ===================================================== -->
+        <!-- DESCRIPTION -->
+        <!-- ===================================================== -->
+
+        <h5 class="fw-bold mb-3">
+
+            <i class="bi bi-card-text me-2"></i>
+
+            Description
+
+        </h5>
+
+
+        <div class="mb-3">
+
+            <label class="form-label fw-semibold">
+                Book Description
+            </label>
+
+            <textarea name="Description"
+                      class="form-control"
+                      rows="5"
+                      maxlength="1000"
+                      placeholder="Write a short description about the book...">@Model.Description</textarea>
+
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- COVER IMAGE -->
+        <!-- ===================================================== -->
+
+        <div class="mb-4">
+
+            <label class="form-label fw-semibold">
+
+                Cover Image URL
+
+            </label>
+
+            <input type="text"
+                   name="CoverImage"
+                   value="@Model.CoverImage"
+                   class="form-control"
+                   placeholder="Enter image URL (optional)" />
+
+        </div>
+
+
+        <!-- ===================================================== -->
+        <!-- BUTTONS -->
+        <!-- ===================================================== -->
+
+        <div class="d-flex gap-2">
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                <i class="bi bi-plus-circle me-1"></i>
+
+                Add Book
+
+            </button>
+
+
+            <a href="/Admin/Book/Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-x-circle me-1"></i>
+
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const form = document.querySelector('form');
+        const isbnInput = document.getElementById("ISBN");
+        const isbnError = document.getElementById("isbnError");
+
+        const yearInput = document.getElementById("PublicationYear");
+        const yearError = document.getElementById("yearError");
+
+        const totalCopies = document.getElementById("TotalCopies");
+        const availableDisplay = document.getElementById("AvailableDisplay");
+
+        const currentYear = new Date().getFullYear();
+
+        function validateISBN() {
+            const raw = isbnInput.value.trim();
+
+            isbnError.textContent = "";
+
+            if (raw === "") {
+                return true;
+            }
+
+            if (!/^[0-9 -]+$/.test(raw)) {
+                isbnError.textContent =
+                    "ISBN can contain digits, spaces and hyphens only.";
+                return false;
+            }
+
+            const digits = raw.replace(/[ -]/g, "");
+
+            if (digits.length !== 10 && digits.length !== 13) {
+                isbnError.textContent =
+                    "ISBN must contain exactly 10 or 13 digits. 12 digits are not allowed.";
+                return false;
+            }
+
+            if (digits.length === 10) {
+                let sum = 0;
+
+                for (let i = 0; i < 9; i++) {
+                    sum += Number(digits[i]) * (10 - i);
+                }
+
+                if ((sum + Number(digits[9])) % 11 !== 0) {
+                    isbnError.textContent =
+                        "Invalid ISBN-10 check digit.";
+                    return false;
+                }
+            }
+
+            if (digits.length === 13) {
+                let sum = 0;
+
+                for (let i = 0; i < 12; i++) {
+                    sum += Number(digits[i]) * (i % 2 === 0 ? 1 : 3);
+                }
+
+                const checkDigit = (10 - (sum % 10)) % 10;
+
+                if (checkDigit !== Number(digits[12])) {
+                    isbnError.textContent =
+                        "Invalid ISBN-13 check digit.";
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function validateYear() {
+            const value = yearInput.value;
+            const year = Number(value);
+
+            yearError.textContent = "";
+
+            if (!/^\d{4}$/.test(value) ||
+                year < 1000 ||
+                year > currentYear) {
+
+                yearError.textContent =
+                    "Enter exactly 4 digits for a year between 1000 and " +
+                    currentYear + ".";
+
+                return false;
+            }
+
+            return true;
+        }
+
+        isbnInput.addEventListener("input", validateISBN);
+        yearInput.addEventListener("input", validateYear);
+
+        if (form) {
+            form.addEventListener("submit", function (event) {
+                const isbnValid = validateISBN();
+                const yearValid = validateYear();
+
+                if (!isbnValid || !yearValid) {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        if (totalCopies && availableDisplay) {
+            totalCopies.addEventListener("input", function () {
+                const value = parseInt(totalCopies.value) || 0;
+                availableDisplay.value = value + " copies available";
+            });
+        }
+    });
+</script>

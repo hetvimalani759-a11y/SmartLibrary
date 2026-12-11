@@ -1,0 +1,441 @@
+﻿@model SmartLibrary.Models.ContactMessage
+
+@{
+    ViewData["Title"] = "Contact Us";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .contact-page {
+        background: #f8f9fc;
+        min-height: 75vh;
+        padding: 55px 0 75px;
+    }
+
+    .contact-header {
+        text-align: center;
+        max-width: 700px;
+        margin: 0 auto 40px;
+    }
+
+    .contact-label {
+        color: #4f46e5;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+
+    .contact-header h1 {
+        color: #222;
+        font-size: 36px;
+        font-weight: 700;
+        margin-bottom: 12px;
+    }
+
+    .contact-header p {
+        color: #777;
+        font-size: 15px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .contact-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 20px;
+        padding: 32px;
+        height: 100%;
+    }
+
+        .contact-card h3 {
+            color: #222;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+    .form-label {
+        color: #444;
+        font-size: 13px;
+        font-weight: 500;
+        margin-bottom: 7px;
+    }
+
+    .form-control {
+        border: 1px solid #e2e2e2;
+        border-radius: 9px;
+        padding: 11px 13px;
+        font-size: 13px;
+        box-shadow: none;
+    }
+
+        .form-control:focus {
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, .08);
+        }
+
+    textarea.form-control {
+        min-height: 130px;
+        resize: vertical;
+    }
+
+    .send-btn {
+        border: none;
+        background: #4f46e5;
+        color: #fff;
+        padding: 11px 22px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: .2s;
+    }
+
+        .send-btn:hover {
+            background: #3730a3;
+        }
+
+    .contact-info-card {
+        background: #fff;
+        border: 1px solid #eee;
+        border-radius: 20px;
+        padding: 32px;
+        height: 100%;
+    }
+
+        .contact-info-card h3 {
+            color: #222;
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+    .info-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .info-icon {
+        min-width: 45px;
+        width: 45px;
+        height: 45px;
+        border-radius: 12px;
+        background: #f0efff;
+        color: #4f46e5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+    }
+
+    .info-item h5 {
+        color: #333;
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .info-item p {
+        color: #777;
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.6;
+    }
+
+    .social-links {
+        display: flex;
+        gap: 10px;
+        margin-top: 30px;
+    }
+
+        .social-links a {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: #f3f3f8;
+            color: #4f46e5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: .2s;
+        }
+
+            .social-links a:hover {
+                background: #4f46e5;
+                color: #fff;
+            }
+
+    .alert {
+        border-radius: 10px;
+        font-size: 13px;
+    }
+
+    @@media (max-width: 767px) {
+
+        .contact-page {
+            padding: 40px 0 55px;
+        }
+
+        .contact-header h1 {
+            font-size: 30px;
+        }
+
+        .contact-card,
+        .contact-info-card {
+            padding: 25px 20px;
+        }
+    }
+</style>
+
+
+<div class="contact-page">
+
+    <div class="container">
+
+        <!-- Header -->
+        <div class="contact-header">
+
+            <div class="contact-label">
+                <i class="bi bi-envelope me-1"></i>
+                Get In Touch
+            </div>
+
+            <h1>Contact Us</h1>
+
+            <p>
+                Have a question, suggestion or need help?
+                Send us a message and our team will be happy to assist you.
+            </p>
+
+        </div>
+
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success mb-4">
+                <i class="bi bi-check-circle me-2"></i>
+                @TempData["Success"]
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger mb-4">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                @TempData["Error"]
+            </div>
+        }
+
+
+        <div class="row g-4">
+
+            <!-- Contact Form -->
+            <div class="col-lg-7">
+
+                <div class="contact-card">
+
+                    <h3>Send Us a Message</h3>
+
+                    <form asp-controller="Contact"
+                          asp-action="Index"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Your Name *
+                                </label>
+
+                                <input type="text"
+                                       name="name"
+                                       class="form-control"
+                                       value="@Model?.Name"
+                                       placeholder="Enter your name"
+                                       required />
+
+                            </div>
+
+
+                            <div class="col-md-6">
+
+                                <label class="form-label">
+                                    Email Address *
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       value="@Model?.Email"
+                                       placeholder="Enter your email"
+                                       required />
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Subject
+                                </label>
+
+                                <input type="text"
+                                       name="subject"
+                                       class="form-control"
+                                       placeholder="Enter subject" />
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <label class="form-label">
+                                    Message *
+                                </label>
+
+                                <textarea name="message"
+                                          class="form-control"
+                                          placeholder="Write your message..."
+                                          required></textarea>
+
+                            </div>
+
+
+                            <div class="col-12">
+
+                                <button type="submit"
+                                        class="send-btn">
+
+                                    <i class="bi bi-send me-2"></i>
+                                    Send Message
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+
+            <!-- Contact Information -->
+            <div class="col-lg-5">
+
+                <div class="contact-info-card">
+
+                    <h3>Contact Information</h3>
+
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+                            <h5>Address</h5>
+
+                            <p>
+                                SmartLibrary<br />
+                                Gujarat, India
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-envelope"></i>
+                        </div>
+
+                        <div>
+                            <h5>Email</h5>
+
+                            <p>
+                                support@smartlibrary.com
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-telephone"></i>
+                        </div>
+
+                        <div>
+                            <h5>Phone</h5>
+
+                            <p>
+                                +91 98765 43210
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="info-item">
+
+                        <div class="info-icon">
+                            <i class="bi bi-clock"></i>
+                        </div>
+
+                        <div>
+                            <h5>Working Hours</h5>
+
+                            <p>
+                                Monday - Saturday<br />
+                                9:00 AM - 6:00 PM
+                            </p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="social-links">
+
+                        <a href="#" aria-label="Facebook">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+
+                        <a href="#" aria-label="Instagram">
+                            <i class="bi bi-instagram"></i>
+                        </a>
+
+                        <a href="#" aria-label="Twitter">
+                            <i class="bi bi-twitter-x"></i>
+                        </a>
+
+                        <a href="#" aria-label="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

@@ -1,0 +1,128 @@
+
+@model SmartLibrary.Models.Author
+
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewData["Title"] = "Edit Author";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-pencil-square me-2"></i>
+                Edit Author
+            </h2>
+            <p class="text-muted mb-0">Update author information</p>
+        </div>
+
+        <a href="/Admin/Author/Index"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Authors
+        </a>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+            <button type="button"
+                    class="btn-close"
+                    data-bs-dismiss="alert"
+                    aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <form action="/Admin/Author/Edit" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input type="hidden"
+                       id="AuthorId"
+                       name="AuthorId"
+                       value="@Model.AuthorId" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-4">
+                    <label for="Name" class="form-label fw-semibold">
+                        Author Name <span class="text-danger">*</span>
+                    </label>
+
+                    <input type="text"
+                           id="Name"
+                           name="Name"
+                           class="form-control"
+                           value="@Model.Name"
+                           placeholder="Enter author name"
+                           minlength="2"
+                           maxlength="150"
+                           autocomplete="off"
+                           required />
+
+                    <span asp-validation-for="Name"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Name must contain 2–150 characters and at least one letter.
+                    </small>
+                </div>
+
+                <div class="mb-4">
+                    <label for="Biography" class="form-label fw-semibold">
+                        Biography
+                    </label>
+
+                    <textarea id="Biography"
+                              name="Biography"
+                              class="form-control"
+                              rows="5"
+                              maxlength="1000"
+                              placeholder="Enter author biography">@Model.Biography</textarea>
+
+                    <span asp-validation-for="Biography"
+                          class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Maximum 1000 characters.
+                    </small>
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>
+                    Save Changes
+                </button>
+
+                <a href="/Admin/Author/Index"
+                   class="btn btn-secondary ms-2">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

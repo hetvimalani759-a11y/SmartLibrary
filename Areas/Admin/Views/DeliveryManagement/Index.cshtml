@@ -1,0 +1,406 @@
+﻿@using SmartLibrary.Models
+@model IEnumerable<SmartLibrary.Models.BorrowRequest>
+
+@{
+ViewData["Title"] = "Delivery Management";
+Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+
+var deliveries = ViewBag.Deliveries as IEnumerable<SmartLibrary.Models.Delivery>
+    ?? Enumerable.Empty<SmartLibrary.Models.Delivery>();
+
+var deliveryPeople = ViewBag.DeliveryPeople as IEnumerable<SmartLibrary.Models.DeliveryPerson>
+    ?? Enumerable.Empty<SmartLibrary.Models.DeliveryPerson>();
+
+var homeDeliveries = deliveries
+    .Where(d => d.DeliveryOption == "HomeDelivery")
+    .OrderByDescending(d => d.CreatedAt)
+    .ToList();
+
+var libraryPickups = deliveries
+    .Where(d => d.DeliveryOption == "LibraryPickup")
+    .OrderByDescending(d => d.CreatedAt)
+    .ToList();
+
+
+}
+
+<div class="container-fluid py-4">
+    
+<!-- PAGE HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="fw-bold mb-1">Delivery Management</h2>
+        <p class="text-muted mb-0">
+            Manage home deliveries and library pickups.
+        </p>
+    </div>
+</div>
+
+<!-- SUCCESS MESSAGE -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- ERROR MESSAGE -->
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close"
+                data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<!-- HOME DELIVERY SECTION -->
+<div class="card border-0 shadow-sm mb-5">
+
+    <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Home Delivery Requests</h5>
+        <span class="badge bg-primary">@homeDeliveries.Count</span>
+    </div>
+
+    <div class="card-body">
+
+        @if (!homeDeliveries.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No home delivery records found.
+                Approved HomeDelivery requests will appear here.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Delivery ID</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Address</th>
+                            <th>Area</th>
+                            <th>Total Charge</th>
+                            <th>Status</th>
+                            <th>Delivery Person</th>
+                            <th style="min-width: 230px;">Assign Person</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var delivery in homeDeliveries)
+                        {
+                            var request = delivery.BorrowRequest;
+
+                          
+
+                            <tr>
+                                <!-- DELIVERY ID -->
+                                <td>
+                                    <strong>#@delivery.DeliveryId</strong>
+                                </td>
+
+                                <!-- MEMBER -->
+                                <td>
+                                    <div class="fw-semibold">
+                                        @(request?.LibraryUser?.FullName ?? "N/A")
+                                    </div>
+                                    <small class="text-muted">
+                                        @(request?.LibraryUser?.Email ?? "")
+                                    </small>
+                                </td>
+
+                                <!-- BOOK -->
+                                <td>
+                                    @(request?.Book?.Title ?? "N/A")
+                                </td>
+
+                                <!-- ADDRESS -->
+                                <td>
+                                    @(delivery.DeliveryAddress ?? "Address not available")
+                                </td>
+
+                                <!-- AREA -->
+                                <td>
+                                    @(delivery.DeliveryArea
+                                        ?? request?.DeliveryArea?.AreaName
+                                        ?? "N/A")
+                                </td>
+
+                                  
+<td>
+    <strong class="text-success">
+        ₹@((request?.TotalCharge ?? 0m).ToString("0.00"))
+    </strong>
+
+    <br />
+    <small class="text-muted">
+        Borrowing: ₹@(request?.BorrowingCharge.ToString("0.00"))
+        <br />
+        Delivery: ₹@(request?.DeliveryCharge.ToString("0.00"))
+        <br />
+        Payment Status: @(request?.PaymentStatus ?? "NULL")
+    </small>
+</td>
+
+
+
+                                <!-- DELIVERY STATUS -->
+                                <td>
+                                    @if (delivery.DeliveryStatus == "Pending")
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    }
+                                    else if (delivery.DeliveryStatus == "Assigned")
+                                    {
+                                        <span class="badge bg-info text-dark">
+                                            Assigned
+                                        </span>
+                                    }
+                                    else if (delivery.DeliveryStatus == "PickedUp")
+                                    {
+                                        <span class="badge bg-primary">
+                                            Picked Up
+                                        </span>
+                                    }
+                                    else if (delivery.DeliveryStatus == "Delivered")
+                                    {
+                                        <span class="badge bg-success">
+                                            Delivered
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">
+                                            @delivery.DeliveryStatus
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- ASSIGNED PERSON -->
+                                <td>
+                                    @if (delivery.DeliveryPerson != null)
+                                    {
+                                        <div class="fw-semibold">
+                                            @delivery.DeliveryPerson.FullName
+                                        </div>
+                                        <small class="text-muted">
+                                            @delivery.DeliveryPerson.Phone
+                                        </small>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-danger">
+                                            Not Assigned
+                                        </span>
+                                    }
+                                </td>
+
+                                <!-- ASSIGN PERSON -->
+                                <td>
+                                    @if (delivery.DeliveryStatus == "Pending"
+                                        && delivery.DeliveryPersonId == null)
+                                    {
+                                        @if (deliveryPeople.Any())
+                                        {
+                                           
+<form action="@Url.Action("AssignDeliveryPerson", "DeliveryManagement", new { area = "Admin" })"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden"
+           name="deliveryId"
+           value="@delivery.DeliveryId" />
+
+    <select name="deliveryPersonId"
+            class="form-select form-select-sm mb-2"
+            required>
+        <option value="">-- Select Delivery Person --</option>
+
+        @foreach (var person in deliveryPeople)
+        {
+            <option value="@person.DeliveryPersonId">
+                @person.FullName - @person.Phone
+            </option>
+        }
+    </select>
+
+    <button type="submit" class="btn btn-primary btn-sm w-100">
+        Assign Delivery Person
+    </button>
+</form>
+                                              
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger small">
+                                                No active delivery persons found.
+                                                Add or activate a delivery person first.
+                                            </span>
+                                        }
+                                    }
+                                    else if (delivery.DeliveryPersonId != null)
+                                    {
+                                        <span class="text-success small">
+                                            <i class="bi bi-check-circle"></i>
+                                            Person Assigned
+                                        </span>
+                                    }
+                                    else if (delivery.DeliveryStatus == "Delivered")
+                                    {
+                                        <span class="text-success small">
+                                            Delivery Completed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">
+                                            Delivery is being processed.
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- LIBRARY PICKUP SECTION -->
+<div class="card border-0 shadow-sm mb-5">
+
+    <div class="card-header bg-secondary text-white py-3 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Library Pickup Records</h5>
+        <span class="badge bg-light text-dark">@libraryPickups.Count</span>
+    </div>
+
+    <div class="card-body">
+
+        @if (!libraryPickups.Any())
+        {
+            <div class="alert alert-info mb-0">
+                No library pickup records found.
+                Library pickup does not require a delivery person.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Delivery ID</th>
+                            <th>Member</th>
+                            <th>Book</th>
+                            <th>Option</th>
+                            <th>Charge</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var delivery in libraryPickups)
+                        {
+                            var request = delivery.BorrowRequest;
+
+                            <tr>
+                                <td>#@delivery.DeliveryId</td>
+
+                                <td>
+                                    <div class="fw-semibold">
+                                        @(request?.LibraryUser?.FullName ?? "N/A")
+                                    </div>
+                                    <small class="text-muted">
+                                        @(request?.LibraryUser?.Email ?? "")
+                                    </small>
+                                </td>
+
+                                <td>
+                                    @(request?.Book?.Title ?? "N/A")
+                                </td>
+
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        Library Pickup
+                                    </span>
+                                </td>
+
+                                <td>
+                                    ₹@delivery.DeliveryCharge.ToString("0.00")
+                                </td>
+
+                                <td>
+                                    @if (delivery.DeliveryStatus == "Delivered")
+                                    {
+                                        <span class="badge bg-success">
+                                            Pickup Confirmed
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">
+                                            @delivery.DeliveryStatus
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    @if (delivery.DeliveryStatus == "Pending")
+                                    {
+                                        <form asp-area="Admin"
+                                              asp-controller="DeliveryManagement"
+                                              asp-action="ConfirmLibraryPickup"
+                                              method="post">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden"
+                                                   name="deliveryId"
+                                                   value="@delivery.DeliveryId" />
+
+                                            <input type="text"
+                                                   name="adminRemark"
+                                                   class="form-control form-control-sm mb-2"
+                                                   placeholder="Optional remark" />
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm"
+                                                    onclick="return confirm('Confirm that the member has collected the book?');">
+                                                Confirm Pickup
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success small">
+                                            Pickup processed
+                                        </span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+        }
+    </div>
+
+</div>
+
+
+</div>

@@ -1,0 +1,351 @@
+﻿@model SmartLibrary.Models.Book
+
+@{
+    ViewData["Title"] = "Edit Book";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="page-header">
+    <div>
+        <h2>
+            <i class="bi bi-pencil-square me-2"></i>
+            Edit Book
+        </h2>
+        <p>Update book information</p>
+    </div>
+
+    <a href="/Admin/Book/Index" class="btn btn-outline-secondary"> <i class="bi bi-arrow-left me-1"></i> Back to Books </a>
+</div>
+
+<div class="category-card">
+
+    <form asp-area="Admin"
+          asp-controller="Book"
+          asp-action="Edit"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" name="BookId" value="@Model.BookId" />
+
+        <div asp-validation-summary="ModelOnly"
+             class="text-danger mb-3">
+        </div>
+
+        <!-- BASIC INFORMATION -->
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-book me-2"></i>
+            Basic Information
+        </h5>
+
+        <div class="row g-4">
+
+            <!-- TITLE -->
+            <div class="col-md-6">
+                <label class="form-label">
+                    Book Title <span class="text-danger">*</span>
+                </label>
+
+                <input type="text"
+                       name="Title"
+                       value="@Model.Title"
+                       class="form-control"
+                       placeholder="Enter book title"
+                       maxlength="200" />
+
+                <span asp-validation-for="Title"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <!-- AUTHOR -->
+            <div class="col-md-6">
+                <label class="form-label">
+                    Author <span class="text-danger">*</span>
+                </label>
+
+                <select name="AuthorId"
+                        class="form-select">
+
+                    <option value="0">-- Select Author --</option>
+
+                    @if (ViewBag.Authors != null)
+                    {
+                        foreach (var author in ViewBag.Authors)
+                        {
+                            if (author.AuthorId == Model.AuthorId)
+                            {
+                                <option value="@author.AuthorId" selected>
+                                    @author.Name
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@author.AuthorId">
+                                    @author.Name
+                                </option>
+                            }
+                        }
+                    }
+                </select>
+
+                <span asp-validation-for="AuthorId"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <!-- ISBN -->
+            <div class="col-md-4">
+                <label class="form-label">ISBN</label>
+
+                <input type="text"
+                       name="ISBN"
+                       value="@Model.ISBN"
+                       class="form-control"
+                       placeholder="Enter ISBN"
+                       maxlength="100" />
+            </div>
+
+            <!-- PUBLISHER -->
+            <div class="col-md-4">
+                <label class="form-label">Publisher</label>
+
+                <input type="text"
+                       name="Publisher"
+                       value="@Model.Publisher"
+                       class="form-control"
+                       placeholder="Enter publisher"
+                       maxlength="100" />
+            </div>
+
+            <!-- YEAR -->
+            <div class="col-md-4">
+                <label class="form-label">Publication Year</label>
+
+                <input type="number"
+                       name="PublicationYear"
+                       value="@Model.PublicationYear"
+                       min="1000"
+                       max="2100"
+                       class="form-control" />
+
+                <span asp-validation-for="PublicationYear"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <!-- LANGUAGE -->
+            <div class="col-md-6">
+                <label class="form-label">Language</label>
+
+                <select name="Language"
+                        class="form-select">
+
+                    <option value="">Select Language</option>
+
+                    @foreach (var language in new[]
+                    {
+                        "English",
+                        "Gujarati",
+                        "Hindi",
+                        "Marathi",
+                        "Bengali",
+                        "Tamil",
+                        "Telugu",
+                        "Kannada",
+                        "Malayalam",
+                        "Punjabi",
+                        "Urdu"
+                    })
+                    {
+                        if (Model.Language == language)
+                        {
+                            <option value="@language" selected>
+                                @language
+                            </option>
+                        }
+                        else
+                        {
+                            <option value="@language">
+                                @language
+                            </option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <!-- CATEGORY -->
+            <div class="col-md-6">
+                <label class="form-label">
+                    Category <span class="text-danger">*</span>
+                </label>
+
+                <select name="CategoryId"
+                        class="form-select">
+
+                    <option value="0">-- Select Category --</option>
+
+                    @if (ViewBag.Categories != null)
+                    {
+                        foreach (var category in ViewBag.Categories)
+                        {
+                            if (category.CategoryId == Model.CategoryId)
+                            {
+                                <option value="@category.CategoryId" selected>
+                                    @category.CategoryName
+                                </option>
+                            }
+                            else
+                            {
+                                <option value="@category.CategoryId">
+                                    @category.CategoryName
+                                </option>
+                            }
+                        }
+                    }
+                </select>
+
+                <span asp-validation-for="CategoryId"
+                      class="text-danger">
+                </span>
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- STOCK -->
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-stack me-2"></i>
+            Library Stock
+        </h5>
+
+        <div class="row g-4">
+
+            <!-- TOTAL COPIES -->
+            <div class="col-md-6">
+                <label class="form-label">
+                    Total Copies <span class="text-danger">*</span>
+                </label>
+
+                <input type="number"
+                       name="TotalCopies"
+                       value="@Model.TotalCopies"
+                       min="1"
+                       max="10000"
+                       class="form-control" />
+
+                <span asp-validation-for="TotalCopies"
+                      class="text-danger">
+                </span>
+            </div>
+
+            <!-- AVAILABLE -->
+            <div class="col-md-6">
+                <label class="form-label">
+                    Available Copies
+                </label>
+
+                <input type="number"
+                       name="AvailableCopies"
+                       value="@Model.AvailableCopies"
+                       min="0"
+                       max="10000"
+                       class="form-control" />
+
+                <span asp-validation-for="AvailableCopies"
+                      class="text-danger">
+                </span>
+            </div>
+
+        </div>
+
+        <hr class="my-4" />
+
+        <!-- DESCRIPTION -->
+        <h5 class="fw-bold mb-3">
+            <i class="bi bi-card-text me-2"></i>
+            Description
+        </h5>
+
+        <div class="mb-3">
+
+            <label class="form-label">
+                Book Description
+            </label>
+
+            <textarea name="Description"
+                      class="form-control"
+                      rows="5"
+                      maxlength="1000"
+                      placeholder="Write a short description about the book...">@Model.Description</textarea>
+
+        </div>
+
+        <!-- COVER IMAGE -->
+        <div class="mb-4">
+
+            <label class="form-label">
+                Cover Image URL
+            </label>
+
+            <input type="text"
+                   name="CoverImage"
+                   value="@Model.CoverImage"
+                   class="form-control"
+                   maxlength="500"
+                   placeholder="Enter image URL (optional)" />
+
+        </div>
+
+        <!-- ACTIVE -->
+        <div class="form-check mb-4">
+
+            <input type="checkbox"
+                   name="IsActive"
+                   value="true"
+                   class="form-check-input"
+                   id="IsActive"
+                   @(Model.IsActive ? "checked" : "") />
+
+            <input type="hidden"
+                   name="IsActive"
+                   value="false" />
+
+            <label class="form-check-label"
+                   for="IsActive">
+                Book is Active
+            </label>
+
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="d-flex gap-2">
+
+            <button type="submit"
+                    class="btn btn-primary">
+
+                <i class="bi bi-check-circle me-1"></i>
+                Update Book
+
+            </button>
+
+            <a asp-area="Admin"
+               asp-controller="Book"
+               asp-action="Index"
+               class="btn btn-outline-secondary">
+
+                <i class="bi bi-x-circle me-1"></i>
+                Cancel
+
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

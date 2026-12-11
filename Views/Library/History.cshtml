@@ -1,0 +1,295 @@
+﻿
+@model IEnumerable<SmartLibrary.Models.Issue>
+
+@{
+    ViewData["Title"] = "Borrowing History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-clock-history me-2"></i>
+                Borrowing History
+            </h2>
+            <p class="text-muted mb-0">
+                View all your previously issued and returned books.
+            </p>
+        </div>
+
+        <a asp-controller="Book"
+           asp-action="Index"
+           class="btn btn-primary">
+            <i class="bi bi-book me-2"></i>
+            Browse Book
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">Book</th>
+                                <th>Issue Date</th>
+                                <th>Due Date</th>
+                                <th>Return Date</th>
+                                <th>Status</th>
+                                <th>Overdue Fine</th>
+                                <th>Fine Payment</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var issue in Model)
+                            {
+                                var isReturned = issue.ReturnDate.HasValue || issue.Status == "Returned";
+
+                                var overdueDays = isReturned
+                                    ? issue.OverdueDays
+                                    : Math.Max(0, (DateTime.Today - issue.DueDate.Date).Days);
+
+                                var fineAmount = isReturned
+                                    ? issue.OverdueFine
+                                    : overdueDays * 10m;
+
+                                var isOverdue = !isReturned && overdueDays > 0;
+
+                                <tr>
+                                    <td class="px-4">
+                                        <div class="d-flex align-items-center">
+                                            @if (!string.IsNullOrWhiteSpace(issue.Book?.CoverImage))
+                                            {
+                                                <img src="@issue.Book.CoverImage"
+                                                     alt="@issue.Book?.Title"
+                                                     class="rounded me-3"
+                                                     style="width:55px;height:75px;object-fit:cover;" />
+                                            }
+                                            else
+                                            {
+                                                <div class="rounded bg-light d-flex align-items-center justify-content-center me-3"
+                                                     style="width:55px;height:75px;">
+                                                    <i class="bi bi-book fs-3 text-muted"></i>
+                                                </div>
+                                            }
+
+                                            <div>
+                                                <div class="fw-semibold">@issue.Book?.Title</div>
+
+                                                @if (issue.Book?.Author != null)
+                                                {
+                                                    <small class="text-muted">@issue.Book.Author.Name</small>
+                                                }
+
+                                                @if (issue.Book?.Category != null)
+                                                {
+                                                    <br />
+                                                    <span class="badge bg-light text-dark mt-1">
+                                                        @issue.Book.Category.CategoryName
+                                                    </span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <td>@issue.IssueDate.ToString("dd MMM yyyy")</td>
+
+                                    <td>
+                                        @issue.DueDate.ToString("dd MMM yyyy")
+
+                                        @if (isOverdue)
+                                        {
+                                            <br />
+                                            <small class="text-danger fw-semibold">Overdue</small>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (issue.ReturnDate.HasValue)
+                                        {
+                                            @issue.ReturnDate.Value.ToString("dd MMM yyyy")
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not Returned</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (isReturned)
+                                        {
+                                            <span class="badge bg-success">Returned</span>
+                                        }
+                                        else if (isOverdue)
+                                        {
+                                            <span class="badge bg-danger">Overdue</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">Issued</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (fineAmount > 0)
+                                        {
+                                            <span class="fw-bold text-danger">₹@fineAmount.ToString("0.00")</span>
+                                            <br />
+                                            <small class="text-muted">@overdueDays day(s) × ₹10</small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">₹0.00</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (fineAmount <= 0)
+                                        {
+                                            <span class="badge bg-light text-dark">No Fine</span>
+                                        }
+                                        else if (issue.FinePaymentStatus == "Paid")
+                                        {
+                                            <span class="badge bg-success">Paid</span>
+                                        }
+                                        else if (issue.FinePaymentStatus == "PayAtLibrary")
+                                        {
+                                            <span class="badge bg-warning text-dark">Pay at Library</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Pending</span>
+                                        }
+                                        
+                                        @if (fineAmount > 0 && issue.FinePaymentStatus != "Paid" && isReturned && issue.FinePaymentStatus != "PayAtLibrary")
+                                        {
+                                            <form asp-controller="Library"
+                                                  asp-action="PayFineOnline"
+                                                  method="post"
+                                                  class="mt-2">
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="issueId"
+                                                       value="@issue.IssueId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-credit-card me-1"></i>
+                                                    Pay Online
+                                                </button>
+                                            </form>
+                                        }
+                                        
+
+                                        @if (fineAmount > 0 && issue.FinePaymentStatus != "Paid" && isReturned)
+                                        {
+
+                                            <form asp-controller="Library"
+                                                  asp-action="PayFineAtLibrary"
+                                                  method="post"
+                                                  class="mt-2">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="issueId" value="@issue.IssueId" />
+
+                                                <button type="submit"
+                                                        class="btn btn-sm btn-outline-warning">
+                                                    Pay at Library
+                                                </button>
+                                            </form>
+                                        }
+                                    </td>
+
+                                    <td class="text-center">
+                                        <a asp-controller="Library"
+                                           asp-action="Details"
+                                           asp-route-id="@issue.IssueId"
+                                           class="btn btn-sm btn-outline-primary"
+                                           title="View Details">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-3">
+                    <i class="bi bi-clock-history"
+                       style="font-size:60px;color:#adb5bd;"></i>
+                </div>
+
+                <h4 class="fw-bold">No Borrowing History</h4>
+
+                <p class="text-muted mb-4">
+                    You haven't borrowed any books yet.
+                </p>
+
+                <a asp-controller="Book"
+                   asp-action="Index"
+                   class="btn btn-primary">
+                    <i class="bi bi-book me-2"></i>
+                    Browse Book
+                </a>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    .table th {
+        font-size: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .table td {
+        font-size: 14px;
+    }
+
+    .badge {
+        padding: 7px 10px;
+        font-weight: 500;
+    }
+
+    .table tbody tr {
+        transition: 0.2s ease;
+    }
+
+        .table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    .btn {
+        border-radius: 8px;
+    }
+</style>

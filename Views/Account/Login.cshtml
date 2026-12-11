@@ -1,0 +1,1053 @@
+﻿@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+
+    /* =====================================================
+           LOGIN PAGE
+        ===================================================== */
+
+    .login-auth-page {
+        min-height: calc(100vh - 80px);
+        display: flex;
+        background: #ffffff;
+    }
+
+
+    /* =====================================================
+           LEFT SHOWCASE
+        ===================================================== */
+
+    .login-showcase {
+        width: 48%;
+        min-height: calc(100vh - 80px);
+        background: linear-gradient(145deg, #0f2d68, #16469b);
+        position: relative;
+        overflow: hidden;
+        color: #ffffff;
+    }
+
+        .login-showcase::before {
+            content: "";
+            position: absolute;
+            width: 430px;
+            height: 430px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.10);
+            top: -170px;
+            right: -160px;
+        }
+
+        .login-showcase::after {
+            content: "";
+            position: absolute;
+            width: 350px;
+            height: 350px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,.07);
+            bottom: -190px;
+            left: -150px;
+        }
+
+    .login-showcase-content {
+        height: 100%;
+        min-height: calc(100vh - 80px);
+        padding: 42px 55px;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        z-index: 2;
+    }
+
+
+    /* BRAND */
+
+    .login-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        color: #ffffff;
+        text-decoration: none;
+        font-size: 21px;
+        font-weight: 700;
+        width: fit-content;
+    }
+
+        .login-brand span span {
+            color: #8ec5ff;
+        }
+
+    .login-brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(255,255,255,.12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        border: 1px solid rgba(255,255,255,.10);
+    }
+
+
+    /* MAIN */
+
+    .login-showcase-main {
+        margin: auto 0;
+        max-width: 520px;
+    }
+
+    .login-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 30px;
+        background: rgba(255,255,255,.10);
+        border: 1px solid rgba(255,255,255,.12);
+        color: #bcdcff;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        margin-bottom: 20px;
+    }
+
+    .login-showcase-main h1 {
+        font-size: clamp(35px, 4vw, 52px);
+        line-height: 1.08;
+        letter-spacing: -1.5px;
+        margin: 0 0 20px;
+        font-weight: 750;
+    }
+
+        .login-showcase-main h1 span {
+            color: #8ec5ff;
+        }
+
+    .login-showcase-main > p {
+        color: #c6d7f1;
+        font-size: 14px;
+        line-height: 1.8;
+        max-width: 470px;
+        margin-bottom: 30px;
+    }
+
+
+    /* FEATURES */
+
+    .login-features {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .login-feature {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .login-feature-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+        background: rgba(255,255,255,.10);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #9bcbff;
+        font-size: 17px;
+        flex-shrink: 0;
+    }
+
+    .login-feature div:last-child {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .login-feature strong {
+        font-size: 12px;
+        color: #ffffff;
+    }
+
+    .login-feature span {
+        font-size: 10px;
+        color: #a9c1df;
+    }
+
+
+    /* FOOTER */
+
+    .login-showcase-footer {
+        color: #a9c1df;
+        font-size: 10px;
+        display: flex;
+        align-items: center;
+        gap: 7px;
+    }
+
+        .login-showcase-footer i {
+            color: #8ec5ff;
+            font-size: 14px;
+        }
+
+
+    /* =====================================================
+           RIGHT LOGIN SIDE
+        ===================================================== */
+
+    .login-form-side {
+        width: 52%;
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 35px 50px;
+        background: #ffffff;
+    }
+
+    .login-form-wrapper {
+        width: 100%;
+        max-width: 450px;
+    }
+
+
+    /* HEADING */
+
+    .login-form-heading {
+        margin-bottom: 27px;
+    }
+
+    .login-form-label {
+        color: #2563eb;
+        font-size: 9px;
+        font-weight: 750;
+        letter-spacing: 1.5px;
+    }
+
+    .login-form-heading h2 {
+        margin: 7px 0 6px;
+        color: #14213d;
+        font-size: 29px;
+        font-weight: 750;
+        letter-spacing: -.5px;
+    }
+
+    .login-form-heading p {
+        color: #7a8798;
+        font-size: 12px;
+        margin: 0;
+    }
+
+
+    /* FORM */
+
+    .login-modern-form {
+        width: 100%;
+    }
+
+    .login-input-group {
+        margin-bottom: 17px;
+    }
+
+        .login-input-group label {
+            display: block;
+            color: #344054;
+            font-size: 11px;
+            font-weight: 650;
+            margin-bottom: 7px;
+        }
+
+    .login-input-box {
+        height: 47px;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        border: 1px solid #dce3ed;
+        border-radius: 10px;
+        background: #ffffff;
+        padding: 0 13px;
+        transition: .2s ease;
+    }
+
+        .login-input-box:focus-within {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37,99,235,.08);
+        }
+
+        .login-input-box > i {
+            color: #8995a5;
+            font-size: 16px;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .login-input-box input {
+            border: none;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            height: 100%;
+            color: #172033;
+            font-size: 12px;
+            font-family: inherit;
+        }
+
+            .login-input-box input::placeholder {
+                color: #a8b1be;
+            }
+
+
+    /* PASSWORD TOGGLE */
+
+    .login-password-toggle {
+        border: none;
+        background: transparent;
+        color: #8b96a5;
+        cursor: pointer;
+        padding: 4px;
+        font-size: 16px;
+        display: flex;
+    }
+
+        .login-password-toggle:hover {
+            color: #2563eb;
+        }
+
+
+    /* FORGOT PASSWORD */
+
+    .login-label-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .login-label-row a {
+            color: #2563eb;
+            font-size: 10px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+            .login-label-row a:hover {
+                color: #1d4ed8;
+            }
+
+
+    /* REMEMBER */
+
+    .login-remember {
+        margin: 2px 0 19px;
+    }
+
+        .login-remember label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #7a8798;
+            font-size: 10px;
+            cursor: pointer;
+        }
+
+        .login-remember input {
+            width: 15px;
+            height: 15px;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+
+    /* LOGIN BUTTON */
+
+    .login-submit-btn {
+        width: 100%;
+        height: 47px;
+        border: none;
+        border-radius: 10px;
+        background: #2563eb;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 650;
+        font-family: inherit;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: .25s ease;
+    }
+
+        .login-submit-btn:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 9px 22px rgba(37,99,235,.20);
+        }
+
+
+    /* DIVIDER */
+
+    .login-divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 24px 0 17px;
+    }
+
+        .login-divider::before,
+        .login-divider::after {
+            content: "";
+            height: 1px;
+            flex: 1;
+            background: #e7ebf0;
+        }
+
+        .login-divider span {
+            color: #9aa5b3;
+            font-size: 9px;
+            white-space: nowrap;
+        }
+
+
+    /* SOCIAL */
+
+    .login-social {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+
+        .login-social button {
+            height: 40px;
+            border: 1px solid #dce3ed;
+            background: #ffffff;
+            border-radius: 9px;
+            color: #475467;
+            font-family: inherit;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            transition: .2s ease;
+        }
+
+            .login-social button:hover {
+                border-color: #2563eb;
+                color: #2563eb;
+                background: #f8fbff;
+            }
+
+
+    /* REGISTER */
+
+    .login-switch {
+        text-align: center;
+        margin-top: 21px;
+        color: #7a8798;
+        font-size: 10px;
+    }
+
+        .login-switch a {
+            color: #2563eb;
+            font-weight: 650;
+            text-decoration: none;
+            margin-left: 3px;
+        }
+
+            .login-switch a:hover {
+                color: #1d4ed8;
+            }
+
+
+    /* BOTTOM NOTE */
+
+    .login-bottom-note {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 6px;
+        color: #a0a9b5;
+        font-size: 9px;
+        margin-top: 25px;
+    }
+
+        .login-bottom-note i {
+            color: #2563eb;
+            font-size: 13px;
+        }
+
+
+    /* =====================================================
+           SUCCESS POPUP
+        ===================================================== */
+
+    .login-popup-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(15,23,42,.45);
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+        padding: 20px;
+    }
+
+    .login-success-popup {
+        width: 100%;
+        max-width: 380px;
+        background: #ffffff;
+        border-radius: 22px;
+        padding: 34px 28px;
+        text-align: center;
+        box-shadow: 0 25px 70px rgba(15,23,42,.20);
+        animation: loginPopupShow .3s ease;
+    }
+
+    .login-success-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        background: #eff6ff;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        font-size: 28px;
+    }
+
+    .login-success-popup h3 {
+        color: #14213d;
+        margin: 0 0 7px;
+        font-size: 21px;
+    }
+
+    .login-success-popup p {
+        color: #718096;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 20px;
+    }
+
+    .login-success-popup button {
+        border: none;
+        background: #2563eb;
+        color: white;
+        border-radius: 9px;
+        padding: 10px 20px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+        .login-success-popup button:hover {
+            background: #1d4ed8;
+        }
+
+    @@keyframes loginPopupShow {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.96);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+
+    /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+
+    @@media (max-width: 900px) {
+
+        .login-showcase {
+            display: none;
+        }
+
+        .login-form-side {
+            width: 100%;
+            min-height: calc(100vh - 80px);
+            padding: 35px 25px;
+        }
+
+        .login-form-wrapper {
+            max-width: 450px;
+        }
+    }
+
+
+    @@media (max-width: 500px) {
+
+        .login-form-side {
+            padding: 30px 18px;
+        }
+
+        .login-form-heading h2 {
+            font-size: 25px;
+        }
+
+        .login-social {
+            grid-template-columns: 1fr;
+        }
+    }
+
+</style>
+
+
+<!-- =====================================================
+     SUCCESS POPUP
+===================================================== -->
+@if (TempData["RegistrationSuccess"] != null)
+{
+    <div id="loginSuccessOverlay"
+         class="login-popup-overlay">
+
+        <div class="login-success-popup">
+
+            <div class="login-success-icon">
+                <i class="bi bi-check-lg"></i>
+            </div>
+
+            <h3>
+                Account Created!
+            </h3>
+
+            <p>
+                @TempData["RegistrationSuccess"]
+            </p>
+
+            <button type="button"
+                    onclick="closeLoginSuccess()">
+
+                Continue to Login
+
+            </button>
+
+        </div>
+
+    </div>
+}
+
+
+<!-- =====================================================
+     MAIN LOGIN PAGE
+===================================================== -->
+
+<div class="login-auth-page">
+
+
+    <!-- =================================================
+         LEFT SIDE
+    ================================================= -->
+
+    <div class="login-showcase">
+
+        <div class="login-showcase-content">
+
+
+            <!-- BRAND -->
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="login-brand">
+
+                <div class="login-brand-icon">
+
+                    <i class="bi bi-book-half"></i>
+
+                </div>
+
+                <span>
+                    Smart<span>Library</span>
+                </span>
+
+            </a>
+
+
+            <!-- MAIN -->
+
+            <div class="login-showcase-main">
+
+                <span class="login-badge">
+
+                    <i class="bi bi-stars"></i>
+
+                    YOUR DIGITAL LIBRARY
+
+                </span>
+
+
+                <h1>
+
+                    Welcome back to
+                    <span>SmartLibrary.</span>
+
+                </h1>
+
+
+                <p>
+
+                    Continue your reading journey, discover
+                    new books, and keep everything you love
+                    in one smart and simple place.
+
+                </p>
+
+
+                <!-- FEATURES -->
+
+                <div class="login-features">
+
+
+                    <div class="login-feature">
+
+                        <div class="login-feature-icon">
+
+                            <i class="bi bi-search"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Discover
+                            </strong>
+
+                            <span>
+                                Explore thousands of books
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="login-feature">
+
+                        <div class="login-feature-icon">
+
+                            <i class="bi bi-bookmark-heart"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Save
+                            </strong>
+
+                            <span>
+                                Build your personal reading list
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="login-feature">
+
+                        <div class="login-feature-icon">
+
+                            <i class="bi bi-lightning-charge"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+                                Borrow
+                            </strong>
+
+                            <span>
+                                Quick and easy borrowing
+                            </span>
+
+                        </div>
+
+                    </div>
+
+
+                </div>
+
+            </div>
+
+
+            <!-- FOOTER -->
+
+            <div class="login-showcase-footer">
+
+                <i class="bi bi-shield-check"></i>
+
+                Secure & trusted library experience
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+
+    <!-- =================================================
+         RIGHT SIDE
+    ================================================= -->
+
+    <div class="login-form-side">
+
+        <div class="login-form-wrapper">
+
+
+            <!-- HEADING -->
+
+            <div class="login-form-heading">
+
+                <span class="login-form-label">
+
+                    MEMBER LOGIN
+
+                </span>
+
+                <h2>
+
+                    Welcome back 👋
+
+                </h2>
+
+                <p>
+
+                    Sign in to continue your SmartLibrary journey.
+
+                </p>
+
+            </div>
+
+
+            <!-- =================================================
+     FORM
+================================================= -->
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post"
+                  class="login-modern-form"
+                  id="loginForm">
+
+                @Html.AntiForgeryToken()
+
+
+                <!-- VALIDATION SUMMARY -->
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger"
+                     style="font-size:12px; margin-bottom:15px;">
+                </div>
+
+                <!-- EMAIL -->
+
+                <div class="login-input-group">
+
+                    <label for="email">
+                        Email Address
+                    </label>
+
+                    <div class="login-input-box">
+
+                        <i class="bi bi-envelope"></i>
+
+                        <input type="email"
+                               id="email"
+                               name="email"
+                               placeholder="you@example.com"
+                               autocomplete="email"
+                               required
+                               maxlength="254" />
+
+                    </div>
+
+                    <span class="text-danger"
+                          style="font-size:11px;">
+                        @Html.ValidationMessage("email")
+                    </span>
+
+                </div>
+
+                <!-- PASSWORD -->
+
+                <div class="login-input-group">
+
+                    <div class="login-label-row">
+
+                        <label for="loginPassword">
+                            Password
+                        </label>
+
+                        <a asp-controller="Account"
+                           asp-action="ForgotPassword">
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
+                    <div class="login-input-box">
+
+                        <i class="bi bi-lock"></i>
+
+                        <input type="password"
+                               id="loginPassword"
+                               name="password"
+                               placeholder="Enter your password"
+                               autocomplete="current-password"
+                               required
+                               maxlength="128" />
+
+                        <button type="button"
+                                class="login-password-toggle"
+                                onclick="toggleLoginPassword('loginPassword', this)"
+                                aria-label="Show or hide password">
+
+                            <i class="bi bi-eye"></i>
+
+                        </button>
+
+                    </div>
+
+                    <span class="text-danger"
+                          style="font-size:11px;">
+                        @Html.ValidationMessage("password")
+                    </span>
+
+                </div>
+
+                <!-- LOGIN BUTTON -->
+
+                <button type="submit"
+                        class="login-submit-btn">
+
+                    <span>Sign In</span>
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </button>
+
+                <!-- DIVIDER -->
+
+                <div class="login-divider">
+
+                    <span>or continue with</span>
+
+                </div>
+
+                <!-- REGISTER -->
+
+                <div class="login-switch">
+
+                    New to SmartLibrary?
+
+                    <a asp-controller="Account"
+                       asp-action="Register">
+
+                        Create an account
+
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                </div>
+
+            </form>
+
+
+            <!-- SECURITY -->
+
+            <div class="login-bottom-note">
+
+                <i class="bi bi-shield-check"></i>
+
+                Your information is protected and secure.
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    // =====================================================
+    // PASSWORD SHOW / HIDE
+    // =====================================================
+
+    function toggleLoginPassword(inputId, button) {
+
+        const input =
+            document.getElementById(inputId);
+
+        const icon =
+            button.querySelector("i");
+
+
+        if (input.type === "password") {
+
+            input.type = "text";
+
+            icon.classList.remove("bi-eye");
+
+            icon.classList.add("bi-eye-slash");
+
+        }
+        else {
+
+            input.type = "password";
+
+            icon.classList.remove("bi-eye-slash");
+
+            icon.classList.add("bi-eye");
+
+        }
+
+    }
+
+
+    // =====================================================
+    // SUCCESS POPUP
+    // =====================================================
+
+    function closeLoginSuccess() {
+
+        const popup =
+            document.getElementById(
+                "loginSuccessOverlay"
+            );
+
+        if (popup) {
+
+            popup.remove();
+
+        }
+
+    }
+
+
+    // Auto close after 4 seconds
+
+    setTimeout(function() {
+
+        closeLoginSuccess();
+
+    }, 4000);
+
+</script>

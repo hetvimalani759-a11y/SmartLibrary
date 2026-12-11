@@ -1,0 +1,790 @@
+﻿@model SmartLibrary.Models.Book
+
+@{
+    ViewData["Title"] = "Borrow Book";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    decimal borrowingCharge = ViewBag.BorrowingCharge != null
+        ? Convert.ToDecimal(ViewBag.BorrowingCharge)
+        : 20m;
+
+    decimal deliveryCharge = ViewBag.DeliveryCharge != null
+        ? Convert.ToDecimal(ViewBag.DeliveryCharge)
+        : 0m;
+
+    decimal totalCharge = ViewBag.TotalCharge != null
+        ? Convert.ToDecimal(ViewBag.TotalCharge)
+        : borrowingCharge + deliveryCharge;
+
+    long totalAmountInPaise = ViewBag.TotalAmountInPaise != null
+        ? Convert.ToInt64(ViewBag.TotalAmountInPaise)
+        : Convert.ToInt64(Math.Round(totalCharge * 100m));
+
+    bool hasActiveMembership = ViewBag.HasActiveMembership != null
+        && Convert.ToBoolean(ViewBag.HasActiveMembership);
+
+    bool paymentRequired = ViewBag.PaymentRequired != null
+        && Convert.ToBoolean(ViewBag.PaymentRequired);
+
+    string selectedDeliveryOption = ViewBag.SelectedDeliveryOption as string
+        ?? "LibraryPickup";
+
+    int? selectedDeliveryAreaId = ViewBag.SelectedDeliveryAreaId != null
+        ? Convert.ToInt32(ViewBag.SelectedDeliveryAreaId)
+        : null;
+
+    string selectedDeliveryAddress = ViewBag.SelectedDeliveryAddress as string
+        ?? string.Empty;
+
+    var deliveryAreas = ViewBag.DeliveryAreas as IEnumerable<SmartLibrary.Models.DeliveryArea>
+        ?? Enumerable.Empty<SmartLibrary.Models.DeliveryArea>();
+
+    string razorpayKeyId = ViewBag.RazorpayKeyId as string ?? string.Empty;
+    string razorpayOrderId = ViewBag.RazorpayOrderId as string ?? string.Empty;
+
+    int borrowRequestId = ViewBag.BorrowRequestId != null
+        ? Convert.ToInt32(ViewBag.BorrowRequestId)
+        : 0;
+}
+
+<div class="container py-5">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            <i class="bi bi-check-circle-fill me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-circle-fill me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9 col-xl-8">
+
+            <div class="card borrow-card border-0 shadow-sm">
+                <div class="card-body p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <div class="borrow-icon">
+                            <i class="bi bi-book-half"></i>
+                        </div>
+
+                        <h2 class="fw-bold mt-3">Borrow Book</h2>
+
+                        <p class="text-muted mb-0">
+                            Choose your delivery method and review the charges.
+                        </p>
+                    </div>
+
+                    <div class="book-summary mb-4">
+                        <div class="row align-items-center g-3">
+
+                            <div class="col-auto">
+                                @if (!string.IsNullOrWhiteSpace(Model.CoverImage))
+                                {
+                                    <img src="@Model.CoverImage"
+                                         alt="@Model.Title"
+                                         class="book-cover" />
+                                }
+                                else
+                                {
+                                    <div class="book-cover-placeholder">
+                                        <i class="bi bi-book"></i>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="col">
+                                <h4 class="fw-bold mb-2">@Model.Title</h4>
+
+                                @if (Model.Author != null)
+                                {
+                                    <p class="text-muted mb-1">
+                                        <i class="bi bi-person me-1"></i>
+                                        @Model.Author.Name
+                                    </p>
+                                }
+
+                                @if (Model.Category != null)
+                                {
+                                    <span class="badge bg-light text-dark">
+                                        @Model.Category.CategoryName
+                                    </span>
+                                }
+
+                                <p class="small text-success mt-2 mb-0">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Available copies: @Model.AvailableCopies
+                                </p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    @if (hasActiveMembership)
+                    {
+                        <div class="alert alert-success">
+                            <i class="bi bi-patch-check-fill me-2"></i>
+                            Your membership is active. Your borrowing fee is waived.
+                            Home Delivery charges, if selected, still apply.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle-fill me-2"></i>
+                            Borrowing fee: ₹20. An active membership waives this fee.
+                        </div>
+                    }
+
+                    @if (!paymentRequired)
+                    {
+                        <form id="borrowForm"
+                              asp-controller="Library"
+                              asp-action="Borrow"
+                              method="post">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="bookId" value="@Model.BookId" />
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="bi bi-truck me-2"></i>
+                                    Choose Delivery Method
+                                </label>
+
+                                <div class="delivery-option-list">
+
+                                    <label class="delivery-option" for="LibraryPickup">
+                                        <input class="form-check-input delivery-radio"
+                                               type="radio"
+                                               id="LibraryPickup"
+                                               name="DeliveryOption"
+                                               value="LibraryPickup"
+                                               checked="@(selectedDeliveryOption == "LibraryPickup")" />
+
+                                        <span class="delivery-option-icon">
+                                            <i class="bi bi-building"></i>
+                                        </span>
+
+                                        <span class="delivery-option-content">
+                                            <strong>Library Pickup</strong>
+                                            <small>Collect your book from the library.</small>
+                                        </span>
+
+                                        <span class="delivery-option-price">₹0</span>
+                                    </label>
+
+                                    <label class="delivery-option" for="HomeDelivery">
+                                        <input class="form-check-input delivery-radio"
+                                               type="radio"
+                                               id="HomeDelivery"
+                                               name="DeliveryOption"
+                                               value="HomeDelivery"
+                                               checked="@(selectedDeliveryOption == "HomeDelivery")" />
+
+                                        <span class="delivery-option-icon">
+                                            <i class="bi bi-house-door"></i>
+                                        </span>
+
+                                        <span class="delivery-option-content">
+                                            <strong>Home Delivery</strong>
+                                            <small>Get your book delivered to your address.</small>
+                                        </span>
+
+                                        <span class="delivery-option-price">Area based</span>
+                                    </label>
+
+                                </div>
+                            </div>
+
+                            <div id="homeDeliveryFields"
+                                 class="delivery-address-panel mb-4"
+                                 style="display:@(selectedDeliveryOption == "HomeDelivery" ? "block" : "none")">
+
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-geo-alt me-2"></i>
+                                    Delivery Details
+                                </h5>
+
+                                <div class="mb-3">
+                                    <label for="DeliveryAreaId" class="form-label">
+                                        Delivery Area
+                                    </label>
+
+                                    <select id="DeliveryAreaId"
+                                            name="DeliveryAreaId"
+                                            class="form-select">
+
+                                        <option value="">Select your area</option>
+
+                                        @foreach (var area in deliveryAreas)
+                                        {
+                                            <option value="@area.DeliveryAreaId"
+                                                    data-charge="@area.DeliveryCharge"
+                                                    selected="@(selectedDeliveryAreaId == area.DeliveryAreaId)">
+                                                @area.AreaName — ₹@area.DeliveryCharge.ToString("0.00")
+                                            </option>
+                                        }
+                                    </select>
+
+                                    <span class="text-muted small">
+                                        Delivery charges are set by the library administrator.
+                                    </span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="DeliveryAddress" class="form-label">
+                                        Complete Delivery Address
+                                    </label>
+
+                                    <textarea id="DeliveryAddress"
+                                              name="DeliveryAddress"
+                                              class="form-control"
+                                              rows="3"
+                                              maxlength="250"
+                                              placeholder="House number, street, landmark, area...">@selectedDeliveryAddress</textarea>
+
+                                    <div class="form-text">
+                                        Maximum 250 characters.
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="charge-summary mb-4">
+
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-receipt me-2"></i>
+                                    Charge Summary
+                                </h5>
+
+                                <div class="charge-row">
+                                    <span>Borrowing Fee</span>
+                                    <span id="borrowingChargeDisplay"
+                                          data-charge="@borrowingCharge">
+                                        ₹@borrowingCharge.ToString("0.00")
+                                    </span>
+                                </div>
+
+                                <div class="charge-row">
+                                    <span>Delivery Charge</span>
+                                    <span id="deliveryChargeDisplay">
+                                        ₹@deliveryCharge.ToString("0.00")
+                                    </span>
+                                </div>
+
+                                <hr />
+
+                                <div class="charge-row total-row">
+                                    <span>Total Payable</span>
+                                    <span id="totalChargeDisplay">
+                                        ₹@totalCharge.ToString("0.00")
+                                    </span>
+                                </div>
+
+                                <p class="small text-muted mt-3 mb-0">
+                                    Your request will be sent to the administrator after successful payment, if payment is required.
+                                </p>
+                            </div>
+
+                            <button type="submit"
+                                    id="submitBorrowButton"
+                                    class="btn btn-primary btn-lg w-100">
+
+                                <i class="bi bi-check-circle me-2"></i>
+
+                                <span id="submitButtonText">
+                                    @(totalCharge > 0
+                                        ? $"Continue to Payment — ₹{totalCharge:0.00}"
+                                        : "Submit Borrow Request")
+                                </span>
+                            </button>
+
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-warning">
+                            <i class="bi bi-shield-lock me-2"></i>
+                            Your payment order is ready. Complete payment to submit your borrow request.
+                        </div>
+
+                        <div class="charge-summary mb-4">
+
+                            <h5 class="fw-bold mb-3">Payment Summary</h5>
+
+                            <div class="charge-row">
+                                <span>Borrowing Fee</span>
+                                <span>₹@borrowingCharge.ToString("0.00")</span>
+                            </div>
+
+                            <div class="charge-row">
+                                <span>Delivery Method</span>
+                                <span>
+                                    @(selectedDeliveryOption == "HomeDelivery"
+                                        ? "Home Delivery"
+                                        : "Library Pickup")
+                                </span>
+                            </div>
+
+                            @if (selectedDeliveryOption == "HomeDelivery")
+                            {
+                                var selectedArea = deliveryAreas
+                                    .FirstOrDefault(a => a.DeliveryAreaId == selectedDeliveryAreaId);
+
+                                <div class="charge-row">
+                                    <span>Delivery Area</span>
+                                    <span>@(selectedArea?.AreaName ?? "Selected Area")</span>
+                                </div>
+                            }
+
+                            <div class="charge-row">
+                                <span>Delivery Charge</span>
+                                <span>₹@deliveryCharge.ToString("0.00")</span>
+                            </div>
+
+                            <hr />
+
+                            <div class="charge-row total-row">
+                                <span>Total Payable</span>
+                                <span>₹@totalCharge.ToString("0.00")</span>
+                            </div>
+
+                        </div>
+
+                        <button type="button"
+                                id="payNowButton"
+                                class="btn btn-primary btn-lg w-100">
+
+                            <i class="bi bi-credit-card me-2"></i>
+                            Pay ₹@totalCharge.ToString("0.00")
+                        </button>
+
+                        <form id="verifyPaymentForm"
+                              asp-controller="Library"
+                              asp-action="VerifyBorrowPayment"
+                              method="post"
+                              class="d-none">
+
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden"
+                                   name="borrowRequestId"
+                                   value="@borrowRequestId" />
+
+                            <input type="hidden"
+                                   id="razorpay_payment_id"
+                                   name="razorpay_payment_id" />
+
+                            <input type="hidden"
+                                   id="razorpay_order_id"
+                                   name="razorpay_order_id" />
+
+                            <input type="hidden"
+                                   id="razorpay_signature"
+                                   name="razorpay_signature" />
+
+                        </form>
+
+                        <div class="text-center mt-3">
+                            <a asp-controller="Library"
+                               asp-action="MyBorrowRequests"
+                               class="btn btn-outline-secondary">
+                                Check My Borrow Requests
+                            </a>
+                        </div>
+                    }
+
+                    <div class="text-center mt-4">
+                        <a asp-controller="Book"
+                           asp-action="Index"
+                           class="text-decoration-none">
+
+                            <i class="bi bi-arrow-left me-1"></i>
+                            Back to Books
+
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    .borrow-card {
+        border-radius: 22px;
+        overflow: hidden;
+    }
+
+    .borrow-icon {
+        width: 68px;
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: auto;
+        border-radius: 20px;
+        background: #eef2ff;
+        color: #4f46e5;
+        font-size: 30px;
+    }
+
+    .book-summary {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 16px;
+    }
+
+    .book-cover {
+        width: 95px;
+        height: 135px;
+        object-fit: cover;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, .12);
+    }
+
+    .book-cover-placeholder {
+        width: 95px;
+        height: 135px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #e9ecef;
+        color: #adb5bd;
+        font-size: 32px;
+    }
+
+    .delivery-option-list {
+        display: grid;
+        gap: 12px;
+    }
+
+    .delivery-option {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border: 1px solid #dee2e6;
+        padding: 16px;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: border-color .2s, background .2s;
+    }
+
+        .delivery-option:has(.delivery-radio:checked) {
+            border-color: #4f46e5;
+            background: #f5f6ff;
+        }
+
+    .delivery-radio {
+        flex-shrink: 0;
+    }
+
+    .delivery-option-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #eef2ff;
+        color: #4f46e5;
+        border-radius: 12px;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .delivery-option-content {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 4px;
+    }
+
+        .delivery-option-content small {
+            color: #6c757d;
+        }
+
+    .delivery-option-price {
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .delivery-address-panel {
+        border: 1px solid #dee2e6;
+        background: #fbfbfd;
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .charge-summary {
+        padding: 22px;
+        border-radius: 16px;
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+    }
+
+    .charge-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 14px;
+    }
+
+        .charge-row:last-child {
+            margin-bottom: 0;
+        }
+
+    .total-row {
+        font-size: 19px;
+        font-weight: 700;
+        color: #212529;
+    }
+
+        .total-row span:last-child {
+            color: #198754;
+        }
+
+    .form-control,
+    .form-select,
+    .btn {
+        border-radius: 10px;
+    }
+
+    @@media (max-width: 576px) {
+        .book-summary {
+            padding: 14px;
+        }
+
+        .delivery-option {
+            padding: 12px;
+            gap: 10px;
+        }
+
+        .delivery-option-icon {
+            width: 36px;
+            height: 36px;
+            font-size: 18px;
+        }
+
+        .delivery-option-price {
+            font-size: 13px;
+        }
+
+        .charge-summary {
+            padding: 16px;
+        }
+    }
+</style>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const pickupRadio = document.getElementById("LibraryPickup");
+        const homeRadio = document.getElementById("HomeDelivery");
+        const homeFields = document.getElementById("homeDeliveryFields");
+        const areaSelect = document.getElementById("DeliveryAreaId");
+        const addressInput = document.getElementById("DeliveryAddress");
+
+        const borrowingDisplay = document.getElementById("borrowingChargeDisplay");
+        const deliveryDisplay = document.getElementById("deliveryChargeDisplay");
+        const totalDisplay = document.getElementById("totalChargeDisplay");
+        const submitButton = document.getElementById("submitBorrowButton");
+        const submitButtonText = document.getElementById("submitButtonText");
+
+        const borrowForm = document.getElementById("borrowForm");
+
+        function getBorrowingCharge() {
+            if (!borrowingDisplay) {
+                return 0;
+            }
+
+            return Number(borrowingDisplay.dataset.charge || 0);
+        }
+
+        function getDeliveryCharge() {
+            if (!homeRadio || !homeRadio.checked || !areaSelect) {
+                return 0;
+            }
+
+            const selectedOption = areaSelect.options[areaSelect.selectedIndex];
+
+            if (!selectedOption || !selectedOption.dataset.charge) {
+                return 0;
+            }
+
+            return Number(selectedOption.dataset.charge || 0);
+        }
+
+        function updateCharges() {
+            if (!pickupRadio || !homeRadio) {
+                return;
+            }
+
+            const isHomeDelivery = homeRadio.checked;
+
+            if (homeFields) {
+                homeFields.style.display = isHomeDelivery ? "block" : "none";
+            }
+
+            if (areaSelect) {
+                areaSelect.required = isHomeDelivery;
+            }
+
+            if (addressInput) {
+                addressInput.required = isHomeDelivery;
+            }
+
+            const borrowingCharge = getBorrowingCharge();
+            const deliveryCharge = getDeliveryCharge();
+            const totalCharge = borrowingCharge + deliveryCharge;
+
+            if (deliveryDisplay) {
+                deliveryDisplay.textContent = "₹" + deliveryCharge.toFixed(2);
+            }
+
+            if (totalDisplay) {
+                totalDisplay.textContent = "₹" + totalCharge.toFixed(2);
+            }
+
+            if (submitButtonText) {
+                submitButtonText.textContent = totalCharge > 0
+                    ? "Continue to Payment — ₹" + totalCharge.toFixed(2)
+                    : "Submit Borrow Request";
+            }
+        }
+
+        if (pickupRadio) {
+            pickupRadio.addEventListener("change", updateCharges);
+        }
+
+        if (homeRadio) {
+            homeRadio.addEventListener("change", updateCharges);
+        }
+
+        if (areaSelect) {
+            areaSelect.addEventListener("change", updateCharges);
+        }
+
+        if (borrowForm) {
+            borrowForm.addEventListener("submit", function(event) {
+                if (homeRadio && homeRadio.checked) {
+                    if (!areaSelect || !areaSelect.value) {
+                        event.preventDefault();
+                        alert("Please select your delivery area.");
+                        return;
+                    }
+
+                    if (!addressInput || !addressInput.value.trim()) {
+                        event.preventDefault();
+                        alert("Please enter your complete delivery address.");
+                        return;
+                    }
+                }
+
+                if (submitButton) {
+                    submitButton.disabled = true;
+                    submitButtonText.textContent = "Please wait...";
+                }
+            });
+        }
+
+        updateCharges();
+
+        const payNowButton = document.getElementById("payNowButton");
+
+if (payNowButton) {
+    payNowButton.addEventListener("click", function () {
+        if (typeof Razorpay === "undefined") {
+            alert("Razorpay load થયું નથી. Internet connection તપાસીને page refresh કરો.");
+            return;
+        }
+
+        const keyId = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(razorpayKeyId)
+        );
+
+        const orderId = @Html.Raw(
+            System.Text.Json.JsonSerializer.Serialize(razorpayOrderId)
+        );
+
+        const amount = @totalAmountInPaise;
+        const requestId = @borrowRequestId;
+
+        if (!keyId || !orderId || amount <= 0 || requestId <= 0) {
+            alert("Payment details missing છે. Razorpay order અને configuration તપાસો.");
+            return;
+        }
+
+        const options = {
+            key: keyId,
+            amount: amount,
+            currency: "INR",
+            name: "SmartLibrary",
+            description: "Book Borrowing and Delivery Charges",
+            order_id: orderId,
+
+            handler: function (response) {
+                document.getElementById("razorpay_payment_id").value =
+                    response.razorpay_payment_id || "";
+
+                document.getElementById("razorpay_order_id").value =
+                    response.razorpay_order_id || "";
+
+                document.getElementById("razorpay_signature").value =
+                    response.razorpay_signature || "";
+
+                document.getElementById("verifyPaymentForm").submit();
+            },
+
+            modal: {
+                ondismiss: function () {
+                    payNowButton.disabled = false;
+                    payNowButton.textContent =
+                        "Pay ₹" + (amount / 100).toFixed(2);
+                }
+            },
+
+            theme: {
+                color: "#4f46e5"
+            }
+        };
+
+        const razorpay = new Razorpay(options);
+
+        razorpay.on("payment.failed", function (response) {
+            console.error("Razorpay payment failed:", response.error);
+
+            alert(
+                response.error?.description ||
+                "Payment failed. Please try again."
+            );
+
+            payNowButton.disabled = false;
+            payNowButton.textContent =
+                "Pay ₹" + (amount / 100).toFixed(2);
+        });
+
+        payNowButton.disabled = true;
+        payNowButton.textContent = "Opening secure checkout...";
+
+        razorpay.open();
+    });
+}
+});
+</script>

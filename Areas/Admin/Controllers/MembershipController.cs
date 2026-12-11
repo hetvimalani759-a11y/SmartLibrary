@@ -1,0 +1,5 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SmartLibrary.Data;
+using SmartLibrary.Filters;
+namespace SmartLibrary.Areas.Admin.Controllers { [Area("Admin")][ServiceFilter(typeof(AdminAuthorizeFilter))] public class MembershipController : Controller { private readonly LibraryDbContext _context; public MembershipController(LibraryDbContext context) { _context = context; } public async Task<IActionResult> Index(string? status) { var query = _context.LibraryMemberships.Include(m => m.LibraryUser).AsQueryable(); if (status == "Paid") { query = query.Where(m => m.PaymentStatus == "Paid"); } else if (status == "Pending") { query = query.Where(m => m.PaymentStatus == "Pending"); } var memberships = await query.OrderByDescending(m => m.CreatedAt).ToListAsync(); ViewBag.Status = status ?? "All"; return View(memberships); } } }

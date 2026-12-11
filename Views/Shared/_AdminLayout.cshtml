@@ -1,0 +1,417 @@
+﻿@{
+    var currentController =
+        ViewContext.RouteData.Values["controller"]?.ToString();
+
+    var currentAction =
+        ViewContext.RouteData.Values["action"]?.ToString();
+
+    var adminName =
+        Context.Session.GetString("UserName") ?? "Admin";
+
+    if (string.IsNullOrWhiteSpace(adminName))
+    {
+        adminName = "Admin";
+    }
+
+    var adminInitial = adminName.Substring(0, 1).ToUpperInvariant();
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>@ViewData["Title"] - SmartLibrary Admin</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+</head>
+
+<body class="admin-body">
+
+    <div class="admin-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="adminSidebar">
+
+            <div class="sidebar-logo">
+                <div class="logo-icon">
+                    <i class="bi bi-book-half"></i>
+                </div>
+
+                <div class="logo-text">
+                    <strong>SmartLibrary</strong>
+                    <small>Admin Panel</small>
+                </div>
+            </div>
+
+            <div class="menu-title">MAIN MENU</div>
+
+            <ul class="menu">
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Dashboard"
+                       asp-action="Index"
+                       class="@(currentController == "Dashboard" && currentAction == "Index" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-grid-1x2-fill"></i>
+                        </span>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Book"
+                       asp-action="Index"
+                       class="@(currentController == "Book" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-book-fill"></i>
+                        </span>
+                        <span>Books</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Category"
+                       asp-action="Index"
+                       class="@(currentController == "Category" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-grid-fill"></i>
+                        </span>
+                        <span>Categories</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Author"
+                       asp-action="Index"
+                       class="@(currentController == "Author" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-person-vcard-fill"></i>
+                        </span>
+                        <span>Authors</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Member"
+                       asp-action="Index"
+                       class="@(currentController == "Member" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </span>
+                        <span>Members</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Membership"
+                       asp-action="Index"
+                       class="@(currentController == "Membership" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-credit-card-fill"></i>
+                        </span>
+                        <span>Membership</span>
+                    </a>
+                </li>
+
+                <li class="menu-divider"></li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Issue"
+                       asp-action="Index"
+                       class="@(currentController == "Issue" && currentAction == "Index" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-journal-plus"></i>
+                        </span>
+                        <span>Issue Books</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="BorrowRequest"
+                       asp-action="Index"
+                       class="@(currentController == "BorrowRequest" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-hourglass-split"></i>
+                        </span>
+                        <span>Borrow Requests</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="RenewalRequest"
+                       asp-action="Index"
+                       class="@(currentController == "RenewalRequest" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-arrow-repeat"></i>
+                        </span>
+                        <span>Renewal Requests</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Refund"
+                       asp-action="Index"
+                       class="@(currentController == "Refund" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </span>
+                        <span>Refund History</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Issue"
+                       asp-action="FinePayments"
+                       class="@(currentController == "Issue" && currentAction == "FinePayments" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-cash-coin"></i>
+                        </span>
+                        <span>Fine Payments</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Issue"
+                       asp-action="ReturnList"
+                       class="@(currentController == "Issue" && currentAction == "ReturnList" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-arrow-return-left"></i>
+                        </span>
+                        <span>Return Books</span>
+                    </a>
+                </li>
+
+                <li> <a asp-area="Admin" asp-controller="Message" asp-action="Index" class="@(currentController == "Message" ? "active" : "")"> <span class="menu-icon"> <i class="bi bi-envelope-fill"></i> </span> <span>Contact Messages</span> </a> </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="DeliveryPerson"
+                       asp-action="Index"
+                       class="@(currentController == "DeliveryPerson" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-person-badge-fill"></i>
+                        </span>
+                        <span>Delivery Persons</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="DeliveryManagement"
+                       asp-action="Index"
+                       class="@(currentController == "DeliveryManagement" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-truck"></i>
+                        </span>
+                        <span>Delivery Management</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="DeliveryArea"
+                       asp-action="Index"
+                       class="@(currentController == "DeliveryArea" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </span>
+                        <span>Delivery Areas</span>
+                    </a>
+                </li>
+
+                <li>
+                    <a asp-area="Admin"
+                       asp-controller="Report"
+                       asp-action="Index"
+                       class="@(currentController == "Report" && currentAction == "Index" ? "active" : "")">
+                        <span class="menu-icon">
+                            <i class="bi bi-bar-chart-fill"></i>
+                        </span>
+                        <span>Reports</span>
+                    </a>
+                </li>
+
+            </ul>
+
+            <!-- SIDEBAR LOGOUT -->
+            <div class="sidebar-bottom">
+                <form asp-area="Admin"
+                      asp-controller="Account"
+                      asp-action="Logout"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit"
+                            class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right me-1"></i>
+                        Logout
+                    </button>
+                </form>
+            </div>
+
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button type="button"
+                            class="sidebar-toggle"
+                            id="sidebarToggle"
+                            aria-label="Toggle sidebar">
+                        <i class="bi bi-list"></i>
+                    </button>
+
+                    <div class="page-heading">
+                        <h5>@ViewData["Title"]</h5>
+                        <small>SmartLibrary Management System</small>
+                    </div>
+
+                </div>
+
+                <div class="topbar-right">
+
+                    <div class="admin-search">
+                        <i class="bi bi-search"></i>
+                        <input type="text" placeholder="Search..." />
+                    </div>
+
+                    <a asp-area="Admin"
+                       asp-controller="Notification"
+                       asp-action="Index"
+                       class="topbar-button"
+                       title="Notifications"
+                       aria-label="Notifications">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-dot"></span>
+                    </a>
+
+                    <div class="dropdown">
+
+                        <button class="admin-profile dropdown-toggle"
+                                type="button"
+                                data-bs-toggle="dropdown"
+                                aria-expanded="false">
+
+                            <div class="profile-avatar">
+                                @adminInitial
+                            </div>
+
+                            <div class="profile-details">
+                                <strong>@adminName</strong>
+                                <small>Administrator</small>
+                            </div>
+
+                        </button>
+
+                        <ul class="dropdown-menu dropdown-menu-end profile-menu">
+
+                            <li>
+                                <div class="profile-menu-header">
+
+                                    <div class="profile-avatar large">
+                                        @adminInitial
+                                    </div>
+
+                                    <div>
+                                        <strong>@adminName</strong>
+                                        <small>Administrator</small>
+                                    </div>
+
+                                </div>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+
+                            <li>
+                                <a class="dropdown-item"
+                                   asp-area="Admin"
+                                   asp-controller="Account"
+                                   asp-action="Profile">
+                                    <i class="bi bi-person"></i>
+                                    My Profile
+                                </a>
+                            </li>
+
+                            <li>
+                                <hr class="dropdown-divider" />
+                            </li>
+
+                            <li>
+                                <form asp-area="Admin"
+      asp-controller="Account"
+      asp-action="Logout"
+      method="post">
+
+    @Html.AntiForgeryToken()
+
+    <button type="submit"
+            class="dropdown-item text-danger">
+        <i class="bi bi-box-arrow-right me-1"></i>
+        Logout
+    </button>
+</form>
+                            </li>
+
+                        </ul>
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <!-- PAGE CONTENT -->
+            <section class="page-content">
+                @RenderBody()
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- BOOTSTRAP JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ADMIN JS -->
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>

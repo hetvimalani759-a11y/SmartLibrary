@@ -1,0 +1,291 @@
+﻿@model IEnumerable<SmartLibrary.Models.BorrowRequest>
+
+@{
+ViewData["Title"] = "My Borrow Requests";
+Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4 mb-5">
+
+
+<h2 class="mb-2">My Borrow Requests</h2>
+
+<p class="text-muted">
+    Check your borrow request, payment and refund status here.
+</p>
+
+<hr />
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"></button>
+    </div>
+}
+
+@if (Model == null || !Model.Any())
+{
+    <div class="alert alert-info">
+        You have not submitted any borrow requests yet.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover align-middle">
+
+            <thead class="table-light">
+                <tr>
+                    <th>Book Name</th>
+                    <th>Request Date</th>
+                    <th>Request Status</th>
+                    <th>Payment Status</th>
+                    <th>Refund Status</th>
+                    <th>Admin Remark</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <!-- Book Name -->
+                        <td>
+                            <strong>
+                                @(request.Book?.Title ?? "Book unavailable")
+                            </strong>
+                        </td>
+
+                        <!-- Request Date -->
+                        <td>
+                            @request.RequestDate.ToString("dd-MM-yyyy")
+                        </td>
+
+                        <!-- Request Status -->
+                        <td>
+                            @if (request.Status == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                            }
+                            else if (request.Status == "PaymentPending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Payment Pending
+                                </span>
+                            }
+                            else if (request.Status == "Approved")
+                            {
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+                            }
+                            else if (request.Status == "Rejected")
+                            {
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    @request.Status
+                                </span>
+                            }
+                        </td>
+
+                        <!-- Payment Status -->
+                        <td>
+                            @if (request.PaymentStatus == "Paid")
+                            {
+                                <span class="badge bg-success">
+                                    Paid
+                                </span>
+                            }
+                            else if (request.PaymentStatus == "NotRequired")
+                            {
+                                <span class="badge bg-secondary">
+                                    Not Required
+                                </span>
+                            }
+                            else if (request.PaymentStatus == "Pending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pending
+                                </span>
+                            }
+                            else if (request.PaymentStatus == "RefundPending")
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Refund Pending
+                                </span>
+                            }
+                            else if (request.PaymentStatus == "Refunded")
+                            {
+                                <span class="badge bg-success">
+                                    Refunded
+                                </span>
+                            }
+                            else if (request.PaymentStatus == "RefundFailed")
+                            {
+                                <span class="badge bg-danger">
+                                    Refund Failed
+                                </span>
+                            }
+                            else if (string.IsNullOrWhiteSpace(request.PaymentStatus))
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    @request.PaymentStatus
+                                </span>
+                            }
+                        </td>
+
+                        <!-- Refund Status -->
+                       <!-- Refund Status -->
+
+<td> @if (request.Status != "Rejected") { <span class="text-muted">—</span> } else if (request.PaymentStatus == "Refunded") { <span class="badge bg-success"> <i class="bi bi-check-circle"></i> Refund Processed </span> <br /> <small class="text-muted"> Your refund has been processed by Razorpay. Please allow time for the amount to reflect in your bank account. </small> } else if (request.PaymentStatus == "RefundPending") { <span class="badge bg-warning text-dark"> <i class="bi bi-hourglass-split"></i> Refund Pending </span> <br /> <small class="text-muted"> Your refund is being processed. </small> } else if (request.PaymentStatus == "RefundFailed") { <span class="badge bg-danger"> <i class="bi bi-x-circle"></i> Refund Failed </span> <br /> <small class="text-muted"> Please contact the library administrator. </small> } else if (request.PaymentStatus == "Paid") { <span class="badge bg-info text-dark"> Refund Not Initiated </span> } else if (request.PaymentStatus == "NotRequired") { <span class="badge bg-secondary"> No Refund Required </span> } else { <span class="text-muted"> No refund information available. </span> } </td>
+
+                        <!-- Admin Remark -->
+                        <td>
+                            @if (string.IsNullOrWhiteSpace(request.AdminRemark))
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                            else
+                            {
+                                @request.AdminRemark
+                            }
+                        </td>
+
+                            <!-- Action -->
+
+                            <td>
+                                @if (request.Status == "Rejected")
+                                {
+                                    <a asp-controller="Book"
+                                       asp-action="Index"
+                                       class="btn btn-primary btn-sm mb-1">
+                                        Browse Books
+                                    </a>
+
+
+    @if(request.PaymentStatus == "RefundPending")
+                                {
+                                        <div class="mt-1">
+                                            <span class="badge bg-warning text-dark">
+                                                Refund Processing
+                                            </span>
+                                        </div>
+                                    }
+    else if (request.PaymentStatus == "Refunded")
+                                    {
+                                        <div class="mt-1">
+                                            <span class="badge bg-success">
+                                                Refund Completed
+                                            </span>
+                                        </div>
+                                    }
+                                    else if (request.PaymentStatus == "RefundFailed")
+                                    {
+                                        <div class="mt-1">
+                                            <span class="badge bg-danger">
+                                                Refund Failed
+                                            </span>
+                                        </div>
+                                    }
+                                    else if (request.PaymentStatus == "Paid")
+                                    {
+                                        <div class="mt-1">
+                                            <span class="badge bg-info text-dark">
+                                                Refund Not Initiated
+                                            </span>
+                                        </div>
+                                    }
+                                }
+                                else if (request.DeliveryOption == "HomeDelivery")
+                                {
+                                    <a asp-controller="Library"
+                                       asp-action="TrackDelivery"
+                                       asp-route-id="@request.BorrowRequestId"
+                                       class="btn btn-primary btn-sm mb-1">
+                                        Track Delivery
+                                    </a>
+
+                                    @if (request.Status == "Pending")
+                                    {
+                                        <div class="mt-1">
+                                            <span class="badge bg-warning text-dark">
+                                                Waiting for approval
+                                            </span>
+                                        </div>
+                                    }
+                                }
+                                else if (request.Status == "Approved")
+                                {
+                                    <a asp-controller="Library"
+                                       asp-action="Issued"
+                                       class="btn btn-success btn-sm">
+                                        My Issued Books
+                                    </a>
+                                }
+                                else if (request.Status == "Pending")
+                                {
+                                    <span class="text-muted">
+                                        Waiting for approval
+                                    </span>
+                                }
+                                else if (request.Status == "PaymentPending")
+                                {
+                                    <span class="text-warning">
+                                        Payment required
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                                
+
+                            </td>
+
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+}
+
+<a asp-controller="Book"
+   asp-action="Index"
+   class="btn btn-secondary mt-3">
+    Back to Books
+</a>
+
+</div>

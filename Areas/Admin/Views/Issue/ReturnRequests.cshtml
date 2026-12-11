@@ -1,0 +1,112 @@
+﻿
+@model IEnumerable<SmartLibrary.Models.Issue>
+
+@{
+    ViewData["Title"] = "Return Requests";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1>Book Return Requests</h1>
+            <p class="text-muted mb-0">
+                Confirm receipt only after the member physically returns the book.
+            </p>
+        </div>
+
+        <a asp-area="Admin"
+           asp-controller="Issue"
+           asp-action="Index"
+           class="btn btn-outline-primary">
+            Back to Issued Books
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover align-middle bg-white">
+                <thead class="table-light">
+                    <tr>
+                        <th>Member</th>
+                        <th>Book</th>
+                        <th>Issue Date</th>
+                        <th>Due Date</th>
+                        <th>Return Requested</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var issue in Model)
+                    {
+                        <tr>
+                            <td>
+                                @(issue.LibraryUser?.FullName ?? "Unknown Member")
+                            </td>
+
+                            <td>
+                                @(issue.Book?.Title ?? "Unknown Book")
+                            </td>
+
+                            <td>
+                                @issue.IssueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @issue.DueDate.ToString("dd MMM yyyy")
+                            </td>
+
+                            <td>
+                                @(issue.ReturnRequestedAt?.ToString("dd MMM yyyy, hh:mm tt") ?? "-")
+                            </td>
+
+                            <td>
+                                <form asp-area="Admin"
+                                      asp-controller="Issue"
+                                      asp-action="ConfirmReceived"
+                                      method="post"
+                                      onsubmit="return confirm('Confirm that you have physically received this book?');">
+
+                                    @Html.AntiForgeryToken()
+
+                                    <input type="hidden"
+                                           name="issueId"
+                                           value="@issue.IssueId" />
+
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-check-circle"></i>
+                                        Confirm Received
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            There are no pending book return requests.
+        </div>
+    }
+
+</div>
